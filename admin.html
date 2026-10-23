@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Farm J.A.R.V.I.S. Admin</title>
+<style>
+body{margin:0;background:#050d14;color:#d7f3ff;font:16px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:520px;margin:0 auto}
+h1{font-size:20px;color:#2fd8ff}
+label{display:grid;gap:4px;font-size:14px;color:#7aa0b3;margin:10px 0}
+input,button,textarea{font:inherit;padding:12px;border-radius:6px;border:1px solid #164a63;background:#0b1c29;color:#d7f3ff;width:100%;box-sizing:border-box}
+button{background:#2fd8ff;color:#04202c;font-weight:700;border:0;cursor:pointer;margin-top:6px}
+button.alt{background:transparent;color:#2fd8ff;border:1px solid #2fd8ff}
+.box{border:1px solid #164a63;border-radius:8px;padding:14px;margin-top:14px;background:#0b1c29}
+.code{font-size:30px;letter-spacing:4px;font-weight:800;color:#ffb830;text-align:center}
+.err{color:#ff6a5a}.mu{color:#7aa0b3;font-size:14px}
+</style></head><body><main>
+<h1>Farm J.A.R.V.I.S. admin: reset a password</h1>
+<p class="mu">Use this only after you are sure the person is the real owner of the account (for example they message you from the phone number they gave you). Your admin key is not saved anywhere.</p>
+<form id="f">
+<label>Admin key<input id="k" type="password" autocomplete="off" required></label>
+<label>Farmer's username<input id="u" autocapitalize="none" autocomplete="off" required></label>
+<div class="err" id="e" role="alert"></div>
+<button>Create reset code</button>
+</form>
+<div class="box" id="out" hidden>
+<div class="mu">Reset code (works for <span id="m">30</span> minutes, one use)</div>
+<div class="code" id="c"></div>
+<label>Message to send to the farmer<textarea id="t" rows="5" readonly></textarea></label>
+<button class="alt" id="cp" type="button">Copy message</button>
+</div>
+<script>
+var f=document.getElementById("f");
+f.onsubmit=function(ev){ev.preventDefault();var e=document.getElementById("e");e.textContent="";document.getElementById("out").hidden=true;
+fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"adminReset",adminKey:document.getElementById("k").value,username:document.getElementById("u").value})})
+.then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+.then(function(r){if(!r.ok){e.textContent=r.j.error||"Failed.";return}
+document.getElementById("c").textContent=r.j.code;document.getElementById("m").textContent=r.j.minutes;
+document.getElementById("t").value="Hello "+r.j.name+", your Farm J.A.R.V.I.S. reset code is "+r.j.code+". It works for "+r.j.minutes+" minutes. Open the app, tap Forgot password, then enter your username ("+r.j.username+"), this code and a new password.";
+document.getElementById("out").hidden=false;document.getElementById("k").value=""})
+.catch(function(){e.textContent="Could not reach the server."})};
+document.getElementById("cp").onclick=function(){var t=document.getElementById("t");t.select();try{navigator.clipboard.writeText(t.value)}catch(x){document.execCommand("copy")}this.textContent="Copied"};
+</script></main></body></html>

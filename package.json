@@ -1,0 +1,9 @@
+{
+  "name": "farm-jarvis",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Farm J.A.R.V.I.S. V2.0 with online accounts",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

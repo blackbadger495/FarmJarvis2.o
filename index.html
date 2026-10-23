@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050d14" id="tc">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Farm Jarvis">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Farm J.A.R.V.I.S.</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="jarvis"]{--bg:#050d14;--pn:#0b1c29;--ink:#d7f3ff;--mu:#7aa0b3;--ac:#2fd8ff;--a2:#ffb830;--rd:#ff6a5a;--gr:#4fe39a;--ln:#164a63;--ai:#04202c}
+[data-theme="forest"]{--bg:#07140d;--pn:#0e2217;--ink:#e2f5e6;--mu:#86ab92;--ac:#4fe39a;--a2:#e8c34a;--rd:#ff7a63;--gr:#7fe08a;--ln:#1f4a30;--ai:#05200f}
+[data-theme="harvest"]{--bg:#17110a;--pn:#231a0f;--ink:#f6ead2;--mu:#b49a76;--ac:#ffb830;--a2:#ff8a4c;--rd:#ff6f5e;--gr:#9fdc6a;--ln:#4a3817;--ai:#241600}
+[data-theme="daylight"]{--bg:#eef3f1;--pn:#fff;--ink:#12261f;--mu:#4f665c;--ac:#0b7a55;--a2:#b36b00;--rd:#b3392b;--gr:#0b7a55;--ln:#c5d6cd;--ai:#fff}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Chakra Petch",system-ui,sans-serif;min-height:100vh;background-image:radial-gradient(circle at 50% -10%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 55%);background-attachment:fixed}
+.wrap{max-width:600px;margin:0 auto;padding:14px 14px 96px}
+.hidden{display:none!important}
+.orb{width:44px;height:44px;position:relative;flex:none}.orb.lg{width:84px;height:84px}
+.orb i{position:absolute;inset:0;border-radius:50%;border:2px solid var(--ac);border-top-color:transparent;border-bottom-color:transparent;animation:sp 6s linear infinite}
+.orb i:nth-child(2){inset:18%;border-color:var(--a2) transparent;animation-duration:4s;animation-direction:reverse}
+.orb b{position:absolute;inset:36%;border-radius:50%;background:var(--ac);box-shadow:0 0 16px var(--ac);animation:pu 2.4s ease-in-out infinite}
+.orb.think b{animation-duration:.6s;background:var(--a2);box-shadow:0 0 18px var(--a2)}
+@keyframes sp{to{transform:rotate(360deg)}}@keyframes pu{50%{transform:scale(.6);opacity:.6}}
+@media (prefers-reduced-motion:reduce){.orb i,.orb b{animation:none}}
+h1{font-size:19px;letter-spacing:.05em;margin:0}h2{font-size:15px;margin:0 0 8px;color:var(--ac);letter-spacing:.04em}
+.mu{color:var(--mu);font-size:13px}
+.bar{display:flex;align-items:center;gap:10px;padding:6px 0 12px;border-bottom:1px solid var(--ln);margin-bottom:12px}
+.bar .w{flex:1;min-width:0}
+.bx{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:14px;margin:0 0 12px;position:relative}
+.bx:before{content:"";position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--ac);border-top:2px solid var(--ac);border-radius:6px 0 0 0}
+form{display:grid;gap:10px}
+label{font-size:13px;color:var(--mu);display:grid;gap:4px}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:10px;min-height:44px;width:100%}
+button{font:inherit;font-weight:600;background:transparent;color:var(--ac);border:1px solid var(--ac);border-radius:4px;padding:10px 14px;min-height:44px;cursor:pointer}
+button:hover{background:color-mix(in srgb,var(--ac) 14%,transparent)}
+button.go{background:var(--ac);color:var(--ai)}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+.err{color:var(--rd);font-size:14px;min-height:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--ln)}
+.row:first-child{border-top:0}
+.p{color:var(--gr);font-weight:600}.n{color:var(--rd);font-weight:600}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kp div{background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:10px}.kp b{display:block;font-size:18px}.kp span{font-size:12px;color:var(--mu)}
+.greet{font-size:16px;font-weight:600}
+#log{display:grid;gap:8px;max-height:42vh;overflow-y:auto}
+.m{padding:10px 12px;border-radius:6px;max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
+.m.j{background:color-mix(in srgb,var(--ac) 12%,transparent);border-left:3px solid var(--ac)}
+.m.u{background:color-mix(in srgb,var(--a2) 14%,transparent);border-right:3px solid var(--a2);justify-self:end}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips button{font-size:13px;min-height:36px;padding:6px 10px}
+.ask{display:grid;grid-template-columns:1fr auto auto;gap:6px}
+a.lnk{display:block;color:var(--ac);border:1px solid var(--ln);background:var(--pn);border-radius:6px;padding:12px;text-decoration:none;font-weight:600;margin-bottom:8px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--pn);border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(7,1fr);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{border:0;border-top:3px solid transparent;border-radius:0;color:var(--mu);font-size:11px;padding:8px 2px;min-height:52px;line-height:1.15}
+nav button.on{color:var(--ac);border-top-color:var(--ac);background:transparent}
+.sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:8px 0}
+.sw button{aspect-ratio:1;min-height:44px;padding:0;border:2px solid var(--ln);border-radius:8px}
+.sw button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--ac)}
+.ph{height:22px;border-radius:11px;background:linear-gradient(90deg,#e0412f,#f08a2c,#f2d23a,#6cc24a,#2fa7a0,#3a5fc8);margin:10px 0 4px}
+input[type=range]{padding:0;min-height:30px;accent-color:var(--ac)}
+.th{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.th button{display:grid;gap:6px;justify-items:center;font-size:12px;color:var(--ink);border-color:var(--ln)}
+.th button.on{border-color:var(--ac)}.th i{width:26px;height:26px;border-radius:50%;border:2px solid var(--ln)}
+.ft{text-align:center;color:var(--mu);font-size:12px;padding:10px 0}
+.low{border-left:3px solid var(--rd);padding-left:8px}
+.done span.t{text-decoration:line-through;color:var(--mu)}
+.q{font-size:15px;font-style:italic}
+.th.lgs{grid-template-columns:repeat(3,1fr)}
+.th.lgs button{padding:8px;font-size:14px}
+@media print{body *{visibility:hidden}#p-money,#p-money *{visibility:visible}#p-money{position:absolute;left:0;top:0;width:100%}#p-money .bx:nth-child(2){display:none}body{background:#fff}.bx{background:#fff!important;color:#000!important;border-color:#999!important}*{color:#000!important}}
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.hub button{font-size:12px;min-height:78px;display:grid;gap:4px;justify-items:center;align-content:center;padding:6px;text-align:center;line-height:1.2}
+.ac{border-top:1px solid var(--ln);padding:8px 0}.ac summary{cursor:pointer;font-weight:600;min-height:32px;display:flex;align-items:center}
+.acb{padding:6px 0 4px;font-size:15px;overflow-wrap:anywhere}
+.tag{font-size:11px;border:1px solid var(--a2);color:var(--a2);border-radius:3px;padding:1px 5px;margin-left:6px}
+.res{margin-top:10px;padding:10px;border-left:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);display:none;font-size:15px}
+textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:10px;width:100%;min-height:90px}
+.chips button.go{color:var(--ai)}
+body::before{content:"";position:fixed;inset:-24px;z-index:-1;background:url(images/bg.jpg) 70% center/cover no-repeat;filter:blur(4px);transform:scale(1.06);animation:bgdrift 34s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(color-mix(in srgb,var(--bg) 38%,transparent),color-mix(in srgb,var(--bg) 74%,transparent))}
+.bar .mu,#auth>.mu,#auth p.mu,.ft{text-shadow:0 1px 4px var(--bg),0 0 8px var(--bg)}
+@keyframes bgdrift{from{transform:scale(1.06) translate(0,0)}to{transform:scale(1.14) translate(-10px,-14px)}}
+@media (prefers-reduced-motion:reduce){body::before{animation:none}}
+</style>
+</head>
+<body data-theme="jarvis">
+<div class="wrap">
+
+<section id="auth">
+  <div style="display:grid;justify-items:center;gap:8px;text-align:center;margin:18px 0"><div class="orb lg"><i></i><i></i><b></b></div><h1>FARM J.A.R.V.I.S. <small class="mu" style="font-size:12px">V2.0</small></h1><div class="mu">Your smart farm assistant. Please identify yourself.</div></div>
+  <div class="th lgs" style="margin-bottom:12px"></div>
+  <div class="bx"><form id="fAuth">
+    <label id="nameW" class="hidden">Your name<input id="fullname" autocomplete="name" placeholder="e.g. Tendai Moyo"></label>
+    <label>Username<input id="user" autocomplete="username" autocapitalize="none" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" minlength="6" required></label>
+    <div class="err" id="err" role="alert"></div>
+    <div class="mu" id="authNote">Your account is saved online, so you can log in on any phone or computer. Forgot your password? Message support on WhatsApp +263 78 770 7748.</div>
+    <button class="go" id="go">Log in</button><button type="button" id="swap">New farmer? Create account</button><button type="button" id="fgBtn" class="sm">Forgot password?</button>
+  </form></div>
+  <div class="bx hidden" id="rsBox"><h2>Forgot password</h2><div class="mu">Ask support on WhatsApp for a reset code. The code works for 30 minutes.</div><form id="fRs" style="margin-top:8px"><label>Username<input name="u" autocapitalize="none" autocomplete="off" required></label><label>Reset code<input name="c" autocapitalize="characters" autocomplete="off" required></label><label>New password (6 or more)<input name="n" type="password" autocomplete="new-password" minlength="6" required></label><div class="err" id="rsErr" role="alert"></div><button class="go">Set new password</button><a class="lnk" id="rsWa" target="_blank" rel="noopener noreferrer" href="#">Ask support for a code on WhatsApp</a><button type="button" id="rsBack">Back to log in</button></form></div>
+  <p class="mu">Accounts are saved on this device only. Do not reuse an important password.</p>
+</section>
+
+<section id="hud" class="hidden">
+  <div class="bar"><div class="orb" id="orb"><i></i><i></i><b></b></div><div class="w"><h1>J.A.R.V.I.S. <small class="mu" style="font-size:11px">V2.0</small></h1><div class="mu" id="who"></div><div class="mu" id="syncSt" style="font-size:11px"></div></div><span class="mu" id="net" style="font-size:12px"></span><button class="sm" id="out">Log out</button></div>
+
+  <div id="p-ask">
+    <div class="bx"><div class="greet" id="greet" aria-live="polite"></div></div>
+    <div class="kp"><div><b id="k1">$0</b><span>Profit</span></div><div><b id="k2">0</b><span>Low stock</span></div><div><b id="k3">0</b><span>Tasks due</span></div></div>
+    <div class="bx" id="tour" style="display:none"><h2>Welcome</h2><div class="acb">Tap a shortcut below for pests, market prices, transport, learning, feed and medicine, chemicals, jobs, sharing knowledge and help. Ask Jarvis anything at the bottom. Jarvis speaks every message; turn the voice off in More.</div><button class="sm" data-a="tourx" style="margin-top:8px">Got it</button></div>
+    <div class="hub" id="hub"></div>
+    <div class="bx"><h2>Farm updates</h2><div id="upd"><div class="mu">Loading updates...</div></div><button class="sm" data-a="news" style="margin-top:8px">Latest farming news (Jarvis)</button></div>
+    <div class="bx"><h2>Thought for today</h2><div class="q" id="quote"></div></div>
+    <div class="bx"><div id="log" aria-live="polite"></div></div>
+    <div class="chips" id="qs"></div>
+    <div style="margin:0 0 10px"><button type="button" class="sm" id="lis">Listen again</button></div>
+    <form class="ask" id="fAsk"><input id="q" placeholder="Ask about crops, pests, feed, soil..." aria-label="Your question" autocomplete="off"><button class="go">Send</button><button type="button" id="mic" aria-label="Speak your question">Mic</button></form>
+  </div>
+
+  <div id="p-weather" class="hidden">
+    <div class="bx"><h2>Weather forecast</h2><form id="fWx"><label>Town or village<input id="wxQ" placeholder="e.g. Chinhoyi" autocomplete="off"></label><button class="go">Check weather</button><button type="button" id="wxGeo">Use my location</button></form></div>
+    <div id="wxOut"></div>
+  </div>
+
+  <div id="p-money" class="hidden">
+    <div class="bx" id="msum"></div>
+    <div class="bx"><h2>Record sale or expense</h2><form id="fTx"><div class="two"><label>Type<select id="txT"><option value="sale">Sale</option><option value="expense">Expense</option></select></label><label>Amount ($)<input id="txA" type="number" step="0.01" min="0" required inputmode="decimal"></label></div><div class="two"><label>Crop / product<input id="txC" list="cl" required placeholder="e.g. Maize"></label><label>Note<input id="txN" placeholder="e.g. 20 bags"></label></div><datalist id="cl"></datalist><button class="go">Save entry</button></form></div>
+    <div class="bx" id="mlist"></div>
+  </div>
+
+  <div id="p-stock" class="hidden">
+    <div class="bx"><h2>Add stock item</h2><form id="fSt"><label>Item<input id="stN" required placeholder="e.g. Layers mash"></label><div class="two"><label>Category<select id="stC"><option>Feed</option><option>Seed</option><option>Fertilizer</option><option>Chemicals</option><option>Produce</option><option>Livestock</option><option>Tools</option></select></label><label>Unit<input id="stU" required placeholder="bags, kg, birds"></label></div><div class="two"><label>Quantity now<input id="stQ" type="number" min="0" step="any" required></label><label>Warn me at or below<input id="stL" type="number" min="0" step="any" value="0"></label></div><button class="go">Add to stock</button></form></div>
+    <div class="bx" id="slist"></div>
+  </div>
+
+  <div id="p-soil" class="hidden">
+    <div class="bx"><h2>Soil colour guide</h2><div class="mu">Tap a colour that looks like your soil.</div><div class="sw" id="sw"></div><div id="sd"></div></div>
+    <div class="bx"><h2>pH scale</h2><div class="mu">Move the slider to your test result.</div><div class="ph"></div><input type="range" id="phr" min="4" max="9" step="0.1" value="6.5" aria-label="Soil pH"><div id="phd"></div></div>
+    <div class="bx"><h2>Soil type: feel test</h2><div class="row"><span><b>Sandy</b><br><span class="mu">Gritty, will not hold a shape. Drains fast, needs manure and mulch.</span></span></div><div class="row"><span><b>Loam</b><br><span class="mu">Crumbly, holds shape then breaks. Best all-round soil.</span></span></div><div class="row"><span><b>Clay</b><br><span class="mu">Sticky, rolls into a long ribbon. Holds water, needs drainage and organic matter.</span></span></div><p class="mu">Wet a handful and squeeze. Colour is only a clue. Confirm pH with a test kit or lab.</p></div>
+  </div>
+
+  <div id="p-tasks" class="hidden">
+    <div class="bx"><h2>New reminder</h2><form id="fTk"><label>Task<input id="tkT" required placeholder="e.g. Spray maize"></label><label>Due date<input id="tkD" type="date" required></label><button class="go">Add reminder</button></form></div>
+    <div class="bx" id="tlist"></div>
+  </div>
+
+  <div id="p-more" class="hidden">
+    <div class="bx"><h2>Language</h2><div class="th lgs"></div></div>
+    <div class="bx"><h2>Search the web</h2><form id="fSe"><input id="sq" placeholder="e.g. maize fall armyworm control" required aria-label="Search topic"><button class="go">Find information</button><button type="button" id="askJ">Ask Jarvis</button></form><div id="srcs" style="margin-top:10px"></div></div>
+    <div class="bx"><h2>Farm profile for Jarvis</h2><form id="fPf"><label>Where is your farm?<input id="pfL" placeholder="District and country"></label><div class="two"><label>Farm type<select id="pfT"><option value="">Choose</option><option>Crops</option><option>Livestock</option><option>Poultry</option><option>Mixed</option></select></label><label>Farm size<input id="pfS" placeholder="e.g. 3 hectares"></label></div><label>Main crops or animals<input id="pfM" placeholder="e.g. maize, broilers"></label><button class="go">Save profile</button><div class="mu" id="pfOk" role="status"></div></form></div>
+    <div class="bx"><h2>Colour theme</h2><div class="th" id="th"></div></div>
+    <div class="bx"><h2>Install on your phone</h2><div class="mu" id="ins">Android Chrome: open the menu and tap Add to Home screen. iPhone Safari: tap Share, then Add to Home Screen. </div><button class="go hidden" id="instBtn" style="margin-top:10px">Install app</button></div>
+    <div class="bx"><h2>Your data</h2><div class="two"><button id="bkE">Export backup</button><button id="bkI">Import backup</button></div><input type="file" id="bkF" accept=".json,application/json" class="hidden"><button id="pr" style="margin-top:8px;width:100%">Print report</button><div class="mu" id="bkMsg" role="status"></div></div>
+    <div class="bx"><h2>About</h2><div class="mu">Farm J.A.R.V.I.S. V2.0. Developed by Junior Keche to help farmers keep records, track stock, plan around the weather and get answers in English, Shona and Ndebele.</div></div>
+    <div class="bx"><div class="two"><button id="voice" aria-pressed="true">Voice: on</button><button id="vtest" type="button">Test voice</button></div><div class="mu" id="vst" role="status" style="margin-top:8px"></div></div>
+  </div>
+</section>
+<div class="ft">&copy; <span class="yr"></span> Junior Keche. All rights reserved.</div>
+</div>
+<nav id="nav" class="hidden"></nav>
+
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n){return (n<0?"-":"")+"$"+(Math.round(Math.abs(n)*100)/100).toLocaleString()}
+function today(){return new Date().toISOString().slice(0,10)}
+document.querySelectorAll(".yr").forEach(function(e){e.textContent=new Date().getFullYear()});
+var users={};try{users=JSON.parse(ls("jv:users")||"{}")}catch(e){}
+var me=null,D={tx:[],st:[],tk:[]},reg=false,voiceOn=true,hist=[],sample=null,busy=false,tab="ask",dp=null;
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+
+/* themes */
+var TH=[["jarvis","Jarvis","#2fd8ff","#050d14"],["forest","Forest","#4fe39a","#07140d"],["harvest","Harvest","#ffb830","#17110a"],["daylight","Daylight","#0b7a55","#eef3f1"]];
+function setTheme(t){document.body.setAttribute("data-theme",t);ls("jv:theme",t);var f=TH.find(function(x){return x[0]===t})||TH[0];$("tc").content=f[3];
+  $("th").innerHTML=TH.map(function(x){return '<button data-a="th" data-v="'+x[0]+'" class="'+(x[0]===t?'on':'')+'" aria-pressed="'+(x[0]===t)+'"><i style="background:'+x[2]+'"></i>'+x[1]+'</button>'}).join("")}
+setTheme(ls("jv:theme")||"jarvis");
+
+/* quotes */
+var QS=["Every seed you plant today is a promise to tomorrow.","Good records turn hard work into real profit.","Healthy soil grows healthy farmers.","Small steps every day grow big harvests.","Rain may be late, but patience still harvests.","A farmer who plans never plants in the dark.","Count what you grow, sell and spend. Your farm is a business.","Dry seasons end. Keep your soil ready.","Feed the soil and the soil will feed you.","Stand tall: the world eats because you work.","Progress comes one row at a time.","Learn something new about your land every week.","Strong roots survive the storm.","An early start today is a full barn tomorrow."];
+$("quote").textContent="\u201C"+QS[Math.floor(Date.now()/864e5)%QS.length]+"\u201D";
+
+/* auth */
+async function hash(s){try{var b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("jv|"+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")}catch(e){return "p:"+btoa(unescape(encodeURIComponent(s)))}}
+$("swap").onclick=function(){reg=!reg;$("nameW").classList.toggle("hidden",!reg);$("fullname").required=reg;$("go").textContent=reg?"Create account":"Log in";$("swap").textContent=reg?"Have an account? Log in":"New farmer? Create account";$("err").textContent="";applyLang()};
+function first(){return (users[me].name||me).split(" ")[0]}
+function typeInto(el,t){el.textContent="";var i=0;(function n(){if(i<=t.length){el.textContent=t.slice(0,i++);setTimeout(n,20)}})()}
+var VO=[],lastSpoken="";
+function loadV(){try{VO=speechSynthesis.getVoices()||[]}catch(e){}}
+if(window.speechSynthesis){loadV();try{speechSynthesis.onvoiceschanged=loadV}catch(e){}}
+function pickV(){var l=lang;return VO.find(function(v){return v.lang&&v.lang.toLowerCase().indexOf(l)===0})||VO.find(function(v){return /^en[-_](za|zw|gb)/i.test(v.lang||"")})||VO.find(function(v){return /^en/i.test(v.lang||"")})||VO[0]||null}
+function speak(t,force,queue){if(!t||(!voiceOn&&!force)||!window.speechSynthesis)return;lastSpoken=t;
+  try{loadV();if(!queue)speechSynthesis.cancel();speechSynthesis.resume();var v=pickV(),parts=(t.match(/[^.!?\n]+[.!?]*/g)||[t]).slice(0,14);
+    parts.forEach(function(p){p=p.trim();if(!p)return;var u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else{u.lang="en-US"}u.rate=.95;speechSynthesis.speak(u)})}catch(e){}}
+var unlocked=false;document.addEventListener("pointerdown",function(){if(unlocked||!window.speechSynthesis)return;unlocked=true;try{var u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}},{once:true});
+$("lis").onclick=function(){speak(lastSpoken||$("greet").textContent,true)};
+$("vtest").onclick=function(){if(!window.speechSynthesis){$("vst").textContent="This browser has no voice engine. Open the app in Chrome or Safari.";return}
+  loadV();speak("Hello, I am Jarvis, your farm assistant.",true);$("vst").textContent=VO.length?"Playing. If you hear nothing, raise the volume and turn off silent mode.":"No voices were found on this device. Install a text-to-speech voice in the phone settings.";
+  setTimeout(function(){if(!speechSynthesis.speaking&&!speechSynthesis.pending)$("vst").textContent="The voice was blocked here. Open the hosted app in Chrome or Safari and tap Test voice again."},900)};
+
+function alerts(){var lo=D.st.filter(function(s){return s.q<=s.l}).length;return{lo:lo,due:D.tk.filter(function(k){return !k.done&&k.d<=today()}).length}}
+function enter(u){me=u;try{var d=JSON.parse(ls("jv:data:"+u)||"{}");D=d;D.tx=d.tx||[];D.st=d.st||[];D.tk=d.tk||[]}catch(e){D={tx:[],st:[],tk:[]}}
+  D.pf=D.pf||{};$("pfL").value=D.pf.loc||"";$("pfT").value=D.pf.type||"";$("pfM").value=D.pf.main||"";$("pfS").value=D.pf.size||"";$("pfOk").textContent="";$("auth").classList.add("hidden");$("hud").classList.remove("hidden");$("nav").classList.remove("hidden");$("fAuth").reset();$("who").textContent=users[u].name||u;
+  var msg=greetMsg();
+  typeInto($("greet"),msg);speak(msg);$("log").innerHTML="";hist=[];
+  addMsg("j",intro());
+  $("qs").innerHTML=CH[lang].map(function(x){return '<button data-a="q" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join("");
+  go("ask");renderAll();initAI();setLang(lang);net();wxBoot();v2Boot();syncStart()}
+
+/* tabs */
+var T=[["ask","Jarvis"],["weather","Weather"],["money","Money"],["stock","Stock"],["soil","Soil"],["tasks","Tasks"],["more","More"]];
+function go(t){tab=t;var ALLP=T.map(function(x){return x[0]}).concat(SUBS);ALLP.forEach(function(x){var e=$("p-"+x);if(e)e.classList.toggle("hidden",x!==t)});var nt=SUBS.indexOf(t)>-1?"ask":t;$("nav").innerHTML=T.map(function(x){return '<button data-a="tab" data-v="'+x[0]+'" class="'+(x[0]===nt?'on':'')+'">'+x[1]+'</button>'}).join("");window.scrollTo(0,0);if(SUBS.indexOf(t)>-1)renderSub(t);applyLang();if(t==="weather")wxOpen()}
+
+/* renders */
+function renderAll(){rMoney();rStock();rTasks();var I=0,X=0;D.tx.forEach(function(t){t.t==="sale"?I+=t.a:X+=t.a});var a=alerts();$("k1").textContent=money(I-X);$("k2").textContent=a.lo;$("k3").textContent=a.due;applyLang()}
+function rMoney(){var m={},I=0,X=0;D.tx.forEach(function(t){var c=m[t.c]=m[t.c]||{i:0,x:0};if(t.t==="sale"){c.i+=t.a;I+=t.a}else{c.x+=t.a;X+=t.a}});
+  $("cl").innerHTML=Object.keys(m).map(function(c){return '<option value="'+esc(c)+'">'}).join("");
+  $("msum").innerHTML='<div class="row"><b>Total profit</b><span class="'+(I-X>=0?'p':'n')+'">'+money(I-X)+'</span></div><div class="mu">Sales '+money(I)+' · Expenses '+money(X)+'</div>'+Object.keys(m).map(function(c){var p=m[c].i-m[c].x;return '<div class="row"><span>'+esc(c)+'</span><span class="'+(p>=0?'p':'n')+'">'+money(p)+'</span></div>'}).join("");
+  $("mlist").innerHTML='<h2>Recent entries</h2>'+(D.tx.length?D.tx.slice(-15).reverse().map(function(t){return '<div class="row"><span>'+esc(t.c)+(t.n?' · '+esc(t.n):'')+'<br><span class="mu">'+t.d+'</span></span><span><span class="'+(t.t==="sale"?'p':'n')+'">'+(t.t==="sale"?'+':'-')+money(t.a)+'</span> <button class="sm" data-a="xd" data-v="'+t.id+'" aria-label="Delete entry">x</button></span></div>'}).join(""):'<div class="mu">No entries yet. Record your first sale or expense above.</div>')}
+function rStock(){$("slist").innerHTML='<h2>Stock on hand</h2>'+(D.st.length?D.st.map(function(s){var lo=s.q<=s.l;return '<div class="row'+(lo?' low':'')+'"><span><b>'+esc(s.n)+'</b><br><span class="mu">'+esc(s.c)+(lo?' · <span class="n">Low stock</span>':'')+'</span></span><span style="display:flex;gap:4px;align-items:center"><button class="sm" data-a="sm" data-v="'+s.id+'" aria-label="Reduce">-</button><input type="number" step="any" min="0" value="'+s.q+'" data-qty="'+s.id+'" style="width:72px;min-height:36px;text-align:center" aria-label="Quantity"><span class="mu">'+esc(s.u)+'</span><button class="sm" data-a="sp" data-v="'+s.id+'" aria-label="Increase">+</button><button class="sm" data-a="sd" data-v="'+s.id+'" aria-label="Delete item">x</button></span></div>'}).join(""):'<div class="mu">No stock yet. Add feed, seed, fertilizer or produce above.</div>')}
+function rTasks(){var l=D.tk.slice().sort(function(a,b){return (a.done-b.done)||(a.d<b.d?-1:1)});$("tlist").innerHTML='<h2>Reminders</h2>'+(l.length?l.map(function(k){return '<div class="row'+(k.done?' done':'')+'"><label style="display:flex;gap:10px;align-items:center;color:inherit;font-size:16px"><input type="checkbox" style="width:22px;min-height:22px" data-tg="'+k.id+'" '+(k.done?'checked':'')+'><span class="t">'+esc(k.t)+'</span></label><span style="display:flex;gap:6px;align-items:center"><span class="'+(!k.done&&k.d<=today()?'n':'mu')+'">'+k.d+'</span><button class="sm" data-a="kd" data-v="'+k.id+'" aria-label="Delete reminder">x</button></span></div>'}).join(""):'<div class="mu">No reminders yet.</div>')}
+
+/* soil */
+var SC=[["#1f1a17","Black or very dark","Rich in organic matter. Usually fertile and holds water well. Often loam or clay. pH often 6 to 7.5."],["#5a3d2b","Dark brown","Good organic matter and drainage. Fertile loam, suits most crops. pH often 5.5 to 7."],["#a8643a","Red or reddish brown","Iron-rich and well drained, often acidic and low in nutrients. Add lime and manure. pH often 4.5 to 6."],["#d8b04a","Yellow","Leached or low in organic matter. Usually acidic and low in fertility. pH often 4.5 to 6."],["#9a9a94","Grey or blue-grey","Waterlogged or poorly drained. Needs drains or raised beds. pH varies."],["#e9e4d8","Pale or white patches","Low organic matter, or salts and lime in dry areas. Often alkaline, pH 7.5 to 9."]];
+$("sw").innerHTML=SC.map(function(c,i){return '<button data-a="sc" data-v="'+i+'" style="background:'+c[0]+'" aria-label="'+c[1]+'"></button>'}).join("");
+var PB=["#e0412f","#f08a2c","#f2d23a","#6cc24a","#2fa7a0","#3a5fc8"];
+function adv(v){return v<5?"Very acidic. Most crops struggle. Lime and manure are needed.":v<5.5?"Strongly acidic. Add lime. Potatoes cope, maize and beans do poorly.":v<6?"Moderately acidic. A light liming helps maize and beans.":v<=7?"Ideal for most crops: maize, beans, vegetables and wheat.":v<=7.5?"Neutral to slightly alkaline. Fine for most crops. Watch iron and zinc.":v<=8.5?"Alkaline. Iron and zinc get locked up. Add compost or manure and choose tolerant crops.":"Strongly alkaline, possibly salty. Test for salts, improve drainage and consider gypsum."}
+function phShow(){var v=parseFloat($("phr").value);$("phd").innerHTML='<div class="row" style="border:0"><b style="font-size:20px">pH '+v.toFixed(1)+'</b><i style="width:26px;height:26px;border-radius:50%;background:'+PB[Math.min(5,Math.max(0,Math.round(v)-4))]+'"></i></div><div>'+adv(v)+'</div>'}
+$("phr").oninput=phShow;phShow();
+
+/* AI */
+async function initAI(){try{sample=window.claude?await window.claude.use("sample"):null}catch(e){sample=null}}
+function addMsg(w,t){var d=document.createElement("div");d.className="m "+w;d.textContent=t;$("log").appendChild(d);$("log").scrollTop=1e9;if(w==="j"&&t&&t!=="Thinking...")speak(t,false,true);return d}
+function gu(q){return "https://www.google.com/search?q="+encodeURIComponent(q)}
+function ctx0(){var P=D.pf||{},I=0,X=0;D.tx.forEach(function(t){t.t==="sale"?I+=t.a:X+=t.a});return "Reply ONLY in "+LN[lang]+", using simple everyday words. Weather: "+(wxSum()||"not loaded")+". Farmer first name: "+first()+". Farm location: "+(P.loc||"unknown")+". Farm type: "+(P.type||"unknown")+". Main crops or animals: "+(P.main||"unknown")+". Farm size: "+(P.size||"unknown")+". Today: "+today()+". Sales $"+I+", expenses $"+X+", profit $"+(I-X)+". Stock: "+(D.st.length?D.st.map(function(s){return s.n+" "+s.q+" "+s.u+(s.q<=s.l?" (LOW)":"")}).join(", "):"none")+". Open tasks: "+(D.tk.filter(function(k){return !k.done}).map(function(k){return k.t+" due "+k.d}).join(", ")||"none")}
+var lastSrc=[];var BASE="You are JARVIS, a brilliant, friendly assistant built into a farming app. Farming is your specialty (crops, livestock and poultry feeding and health, soil fertility, pests and diseases, irrigation, post-harvest handling, farm records, marketing and farm business), but you answer ANY question the farmer asks, on any topic, and you never say that you cannot help or that something is unavailable; if you lack current facts, say what is generally true and what to verify. Be warm and respectful and use the farmer's first name occasionally. Adapt advice to the farmer's location, season, farm type and the weather in the context; if the location is unknown, give general advice and ask where the farm is. Give the direct answer first, then short numbered practical steps with quantities, timings or ranges where you can, and state your assumptions. Use the farmer's own stock, task, weather and profit data when relevant. Safety: for pesticides and animal medicines, tell them to follow the product label, wear protective gear, respect withdrawal periods, and consult a local extension officer or vet for serious or uncertain cases. Never invent local prices, laws or brand-specific doses. Use web search when the question needs current facts such as prices, news, regulations or recent research, if a search tool is available. Write in plain simple words with no markdown symbols, under 180 words. After the answer, write a line exactly like 'Follow-ups: first question | second question | third question' with three short next questions the farmer might ask (in the reply language), then a final line 'Search: ' followed by a 3 to 6 word web search query in English.";
+function strip(x){return x.replace(/\n?\s*(Follow-ups|Search):[\s\S]*$/i,"").trim()}
+async function llm(turns,onText){
+  lastSrc=[];if(sample){var t=turns.slice();t[0]={role:"user",content:BASE+"\n\nContext: "+ctx()+"\n\nFarmer: "+t[0].content};var r=await sample(t,{cache:false,onText:onText});return r.text||""}
+  var res=await fetch("/.netlify/functions/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({context:ctx(),messages:turns})});
+  if(!res.ok)throw new Error("ai");var j=await res.json();lastSrc=j.sources||[];return j.text||""}
+function addLink(q){var a=document.createElement("a");a.className="lnk";a.href=gu(q+" farming");a.target="_blank";a.rel="noopener noreferrer";a.textContent="Search the web: "+q;$("log").appendChild(a);$("log").scrollTop=1e9}
+async function ask(q){if(busy)return;addMsg("u",q);busy=true;$("orb").classList.add("think");
+  hist.push({role:"user",content:q});var turns=hist.slice(-8);while(turns.length&&turns[0].role!=="user")turns.shift();
+  var d=addMsg("j","Thinking...");
+  try{var t=await llm(turns,function(x){d.textContent=strip(x.text);$("log").scrollTop=1e9});
+    var fu=t.match(/Follow-ups:\s*(.+)/i),sm=t.match(/Search:\s*(.+)/i),b=strip(t);d.textContent=b;hist.push({role:"assistant",content:b});speak(b);addLink(sm?sm[1].trim():q);showSrc();
+    if(fu){$("qs").innerHTML=fu[1].split("|").slice(0,3).map(function(x){x=x.trim();return x?'<button data-a="q" data-v="'+esc(x)+'">'+esc(x)+'</button>':""}).join("")}
+  }catch(err){var em=err&&err.code==="not_granted"?"I need your permission to answer. Please allow it and ask again.":offline(q);d.textContent=em;speak(em);hist.pop();addLink(q)}
+  busy=false;$("orb").classList.remove("think")}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$("mic").classList.add("hidden");
+$("mic").onclick=function(){try{var r=new SR();r.lang="en-US";r.onresult=function(e){$("q").value=e.results[0][0].transcript;$("fAsk").requestSubmit()};r.start()}catch(e){}};
+
+/* events */
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v,s;
+  if(a==="tab")go(v);else if(a==="lg")setLang(v);else if(a==="q")ask(v);else if(a==="th")setTheme(v);
+  else if(a==="sc"){var c=SC[v];$("sd").innerHTML='<div class="row" style="border:0"><b>'+c[1]+'</b></div><div>'+c[2]+'</div>';document.querySelectorAll("#sw button").forEach(function(x){x.classList.toggle("on",x===b)})}
+  else if(a==="xd"){D.tx=D.tx.filter(function(t){return t.id!==v});save();renderAll()}
+  else if(a==="sd"){tap2(b,function(){D.st=D.st.filter(function(t){return t.id!==v});save();renderAll()})}
+  else if(a==="sm"||a==="sp"){s=D.st.find(function(t){return t.id===v});if(s){s.q=Math.max(0,+(s.q+(a==="sp"?1:-1)).toFixed(3));save();renderAll()}}
+  else if(a==="kd"){D.tk=D.tk.filter(function(t){return t.id!==v});save();renderAll()}});
+document.addEventListener("change",function(e){var t=e.target;
+  if(t.dataset.qty){var s=D.st.find(function(x){return x.id===t.dataset.qty});if(s){s.q=Math.max(0,parseFloat(t.value)||0);save();renderAll()}}
+  if(t.dataset.tg){var k=D.tk.find(function(x){return x.id===t.dataset.tg});if(k){k.done=t.checked;save();renderAll()}}});
+$("fAsk").onsubmit=function(e){e.preventDefault();var q=$("q").value.trim();if(q){$("q").value="";ask(q)}};
+$("fTx").onsubmit=function(e){e.preventDefault();D.tx.push({id:uid(),t:$("txT").value,a:parseFloat($("txA").value)||0,c:$("txC").value.trim(),n:$("txN").value.trim(),d:today()});save();$("fTx").reset();renderAll()};
+$("fSt").onsubmit=function(e){e.preventDefault();D.st.push({id:uid(),n:$("stN").value.trim(),c:$("stC").value,u:$("stU").value.trim(),q:parseFloat($("stQ").value)||0,l:parseFloat($("stL").value)||0});save();$("fSt").reset();renderAll()};
+$("fTk").onsubmit=function(e){e.preventDefault();D.tk.push({id:uid(),t:$("tkT").value.trim(),d:$("tkD").value,done:false});save();$("fTk").reset();renderAll()};
+$("fSe").onsubmit=function(e){e.preventDefault();var q=$("sq").value.trim(),E=encodeURIComponent,L=[["Google",gu(q)],["YouTube how-to videos","https://www.youtube.com/results?search_query="+E(q+" farming")],["Google Scholar research","https://scholar.google.com/scholar?q="+E(q)],["FAO guides",gu(q+" site:fao.org")],["CGIAR research",gu(q+" site:cgiar.org")],["Extension guides (PDF)",gu(q+" extension guide filetype:pdf")]];
+  $("srcs").innerHTML=L.map(function(x){return '<a class="lnk" href="'+x[1]+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>'}).join("")};
+$("voice").onclick=function(){voiceOn=!voiceOn;if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();$("voice").textContent="Voice: "+(voiceOn?"on":"off");$("voice").setAttribute("aria-pressed",voiceOn);applyLang()};
+
+$("fPf").onsubmit=function(e){e.preventDefault();D.pf={loc:$("pfL").value.trim(),type:$("pfT").value,main:$("pfM").value.trim(),size:$("pfS").value.trim()};save();$("pfOk").textContent="Saved. Jarvis will use this to give you better advice."};
+
+/* ===== FINAL FEATURES ===== */
+var LN={en:"English",sn:"Shona",nd:"Ndebele (isiNdebele of Zimbabwe)"},lang=ls("jv:lang")||"en";
+var CH={en:["What should I plant this month?","How do I control pests naturally?","How much feed do my chickens need?","How do I fix acidic soil?"],sn:["Ndinodyara chii mwedzi uno?","Ndinodzivirira sei tupukanana zvakasikwa?","Huku dzangu dzinoda chikafu chakadini?","Ndinogadzirisa sei ivhu rine acid?"],nd:["Ngifanele ngihlanyele ini kule nyanga?","Ngilawula njani izinambuzane ngendlela yemvelo?","Inkukhu zami zidinga ukudla okungakanani?","Ngilulama njani inhlabathi ene-asidi?"]};
+var R=[["Weather","Mamiriro ekunze","Isimo sezulu"],["Money","Mari","Imali"],["Stock","Zvakachengetwa","Isitoko"],["Soil","Ivhu","Inhlabathi"],["Tasks","Mabasa","Imisebenzi"],["More","Zvimwe","Okunye"],
+["Log in","Pinda","Ngena"],["Create account","Vhura account","Vula i-akhawunti"],["Username","Zita rekushandisa","Ibizo lomsebenzisi"],["Password","Pasiwedhi","Iphasiwedi"],["Your name","Zita rako","Ibizo lakho"],["New farmer? Create account","Murimi mutsva? Vhura account","Umlimi omusha? Vula i-akhawunti"],["Have an account? Log in","Une account here? Pinda","Ulayo i-akhawunti? Ngena"],["Your smart farm assistant. Please identify yourself.","Mubatsiri wako wepaurimi. Ndapota pindai.","Umsizi wakho wepolimo. Sicela ungene."],["Accounts are saved on this device only. Do not reuse an important password.","Maaccount anochengetwa pafoni iyi chete. Usashandise pasiwedhi yako inokosha.","Ama-akhawunti agcinwa kule foni kuphela. Ungasebenzisi iphasiwedi ebalulekileyo."],["Log out","Buda","Phuma"],
+["Profit","Purofiti","Inzuzo"],["Low stock","Zviri kupera","Okuphelayo"],["Tasks due","Mabasa anofanira","Imisebenzi efanele"],["Thought for today","Mazano emusi uno","Umcabango wanamuhla"],["Send","Tuma","Thumela"],["Ask about crops, pests, feed, soil...","Bvunza nezvezvirimwa, tupukanana, chikafu, ivhu...","Buza ngezilimo, izinambuzane, ukudla, inhlabathi..."],
+["Record sale or expense","Nyora kutengesa kana mari yakashandiswa","Bhala ukuthengisa noma inkcitho"],["Type","Mhando","Uhlobo"],["Sale","Kutengesa","Ukuthengisa"],["Expense","Mari yakashandiswa","Inkcitho"],["Amount ($)","Mari ($)","Inani ($)"],["Crop / product","Chirimwa / chigadzirwa","Isilimo / umkhiqizo"],["Note","Nyorera","Inothi"],["Save entry","Chengeta","Gcina"],["Recent entries","Zvakanyorwa nguva pfupi yapfuura","Okubhaliwe kamuva"],["Total profit","Purofiti yose","Inzuzo yonke"],
+["Add stock item","Wedzera chinhu mu stock","Engeza into esitokweni"],["Item","Chinhu","Into"],["Category","Mhando yechinhu","Isigaba"],["Unit","Yuniti","Iyunithi"],["Quantity now","Huwandu ikozvino","Inani manje"],["Warn me at or below","Nditsvagirei kana yasvika pa","Ngixwayise uma kufika ku"],["Add to stock","Wedzera","Engeza"],["Stock on hand","Zviripo","Okukhona esitokweni"],
+["Soil colour guide","Gwara remavara eivhu","Umhlahlandlela wemibala yenhlabathi"],["Tap a colour that looks like your soil.","Dzvanya ruvara rwakafanana neivhu rako.","Thinta umbala ofana lenhlabathi yakho."],["pH scale","pH scale","Isikali se-pH"],["Move the slider to your test result.","Fambisa slider kusvika pamhedzisiro yako.","Hambisa i-slider ufike emiphumeleni yakho."],["Soil type: feel test","Mhando yeivhu: bvunzo yekubata","Uhlobo lwenhlabathi: ukuhlola ngokuthinta"],
+["New reminder","Chiyeuchidzo chitsva","Isikhumbuzo esisha"],["Task","Basa","Umsebenzi"],["Due date","Zuva rekupedzisa","Usuku lokuphela"],["Add reminder","Wedzera chiyeuchidzo","Engeza isikhumbuzo"],["Reminders","Zvinyeuchidzo","Izikhumbuzo"],
+["Search the web","Tsvaga paintaneti","Sesha ku-inthanethi"],["Find information","Tsvaga ruzivo","Sesha ulwazi"],["Ask Jarvis","Bvunza Jarvis","Buza uJarvis"],["Colour theme","Ruvara rweapp","Umbala we-app"],["Install on your phone","Isa pafoni yako","Faka efonini yakho"],["Install app","Isa app","Faka i-app"],["Language","Mutauro","Ulimi"],
+["Farm profile for Jarvis","Mashoko epafamu yako kuna Jarvis","Ulwazi lwepulazi lakho luka-Jarvis"],["Where is your farm?","Famu yako iri kupi?","Ipulazi lakho lisephi?"],["Farm type","Mhando yefamu","Uhlobo lwepulazi"],["Farm size","Hukuru hwefamu","Usayizi wepulazi"],["Main crops or animals","Zvirimwa kana zvipfuyo zvikuru","Izilimo noma izifuyo eziyinhloko"],["Save profile","Chengeta","Gcina"],
+["Weather forecast","Mamiriro ekunze","Isimo sezulu"],["Check weather","Tarisa mamiriro ekunze","Hlola isimo sezulu"],["Use my location","Shandisa nzvimbo yangu","Sebenzisa indawo yami"],["Town or village","Taundi kana musha","Idolobha noma umuzi"],["Farm advice from the weather","Mazano ekurima kubva kumamiriro ekunze","Izeluleko zokulima ngokwesimo sezulu"],["7-day forecast","Mamiriro ekunze emazuva 7","Isimo sezulu sezinsuku eziyi-7"],["Open a weather website","Vhura webhusaiti yemamiriro ekunze","Vula iwebhusayithi yesimo sezulu"],
+["Clear","Kwakachena","Kuhle"],["Partly cloudy","Makore zvishoma","Amayezi amanye"],["Fog","Mhute","Inkungu"],["Drizzle","Munyunyu","Isithibi"],["Rain","Mvura","Imvula"],["Showers","Mvura yezvikamu","Imvula yezikhathi"],["Thunderstorm","Dutu rekutinhira","Isiphepho sezulu"],
+["Strong wind: do not spray chemicals today.","Mhepo yakasimba: usanyunyire mishonga nhasi.","Umoya onamandla: ungafafazi amakhemikhali lamuhla."],["Rain is likely soon: delay spraying and fertilizer, and prepare for planting.","Mvura inogona kunaya nekukurumidza: tambanudza kunyunyira nefetireza, gadzirira kudyara.","Imvula ingaqala masinyane: libalise ukufafaza lomanyolo, lilungiselele ukuhlanyela."],["Very hot today: water crops early and give animals shade and extra water.","Kwakapisa kwazvo nhasi: dilira zvirimwa mangwanani uye ipa zvipfuyo mumvuri nemvura yakawanda.","Kuyatshisa kakhulu lamuhla: nisela izilimo ekuseni unike izifuyo umthunzi lamanzi amanengi."],["A dry week is ahead: irrigate and mulch to save moisture.","Vhiki rakaoma ririkuuya: dilira uye isa mulch kuchengeta mvura.","Isonto elomileyo liyeza: nisela ugcwalise i-mulch ukulondoloza umswakama."],["Cold night: protect seedlings and young animals from frost.","Husiku hwechando: dzivirira mbeu dzichangobuda nezvipfuyo zvidiki kubva kuchando.","Ubusuku obubandayo: vikela izithombo lezifuyo ezincane eqhweni."],["Conditions look good for field work.","Mamiriro akanaka pakushanda mumunda.","Isimo sihle sokusebenza insimini."],
+["Online","Une internet","Ku-inthanethi"],["Offline","Hapana internet","Akukho inthanethi"],["Voice: on","Izwi: rakavhurwa","Izwi: livuliwe"],["Voice: off","Izwi: rakavharwa","Izwi: livaliwe"],["Export backup","Bvisa backup","Khipha i-backup"],["Import backup","Isa backup","Faka i-backup"],["Print report","Printa report","Phrinta umbiko"],["Your data","Data yako","Idatha yakho"],["About","Nezve app iyi","Mayelana le-app"]];
+var TR={sn:{},nd:{}};R.forEach(function(r){TR.sn[r[0]]=r[1];TR.nd[r[0]]=r[2]});
+function applyLang(){var d=TR[lang]||{},w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null),n,L=[];while((n=w.nextNode()))L.push(n);
+  L.forEach(function(n){var p=n.parentNode;if(!p||p.nodeType!==1||/SCRIPT|STYLE/.test(p.nodeName)||p.closest("#log,#qs,#greet,#quote"))return;if(n.__o===undefined)n.__o=n.nodeValue;var k=n.__o.trim(),t=d[k];n.nodeValue=t?n.__o.replace(k,t):n.__o});
+  document.querySelectorAll("[placeholder]").forEach(function(e){if(e.__ph===undefined)e.__ph=e.placeholder;e.placeholder=d[e.__ph]||e.__ph});
+  document.documentElement.lang=lang==="en"?"en":lang}
+function setLang(l){lang=l;ls("jv:lang",l);var h=[["en","English"],["sn","Shona"],["nd","Ndebele"]].map(function(x){return '<button data-a="lg" data-v="'+x[0]+'" class="'+(x[0]===l?'on':'')+'" aria-pressed="'+(x[0]===l)+'">'+x[1]+'</button>'}).join("");
+  document.querySelectorAll(".lgs").forEach(function(e){e.innerHTML=h});
+  if(!me)$("qs").innerHTML="";else $("qs").innerHTML=CH[l].map(function(x){return '<button data-a="q" data-v="'+esc(x)+'">'+esc(x)+'</button>'}).join("");
+  applyLang()}
+function greetMsg(){var h=new Date().getHours(),i=h<12?0:h<18?1:2,a=alerts(),n=first(),has=a.lo||a.due;
+  if(lang==="sn")return ["Mangwanani","Masikati","Manheru"][i]+", "+n+". "+(has?"Une zvinhu "+a.lo+" zviri kupera uye mabasa "+a.due+" anofanira. ":"Zvese zviri kufamba zvakanaka. ")+"Ndeupi chirimwa chauri kushanda nacho nhasi?";
+  if(lang==="nd")return ["Livukile","Salibonani","Litshonile"][i]+", "+n+". "+(has?"Ulezinto ezingu-"+a.lo+" eziphelayo lemisebenzi engu-"+a.due+" efanele. ":"Konke kuhamba kuhle. ")+"Yisiphi isilimo osebenza ngaso lamuhla?";
+  return ["Good morning","Good afternoon","Good evening"][i]+", "+n+". "+(has?"You have "+(a.lo?a.lo+" low stock item"+(a.lo>1?"s":""):"")+(a.lo&&a.due?" and ":"")+(a.due?a.due+" task"+(a.due>1?"s":"")+" due":"")+". ":"Everything looks in order. ")+"Which crop are you working on today?"}
+function intro(){return lang==="sn"?"Ndini Jarvis. Bvunza chero chipi zvacho nezvekurima, zvipfuyo, chikafu, ivhu, mvura kana mitengo, kana chimwe chinhu chose. Ndinogona kutsvaga paintaneti ndikuratidze mawebhusaiti.":lang==="nd"?"NginguJarvis. Buza noma yini ngokulima, izifuyo, ukudla, inhlabathi, amanzi lamanani, loba yini enye. Ngingasesha ku-inthanethi ngikukhombise amawebhusayithi.":"I am Jarvis. Ask me anything about farming or anything else. I can search the web for current information and show you the sources."}
+function net(){$("net").textContent=navigator.onLine?"Online":"Offline";applyLang()}
+window.addEventListener("online",function(){if(me)net()});window.addEventListener("offline",function(){if(me)net()});
+
+/* offline knowledge so Jarvis always answers */
+var KB=[[/pest|armyworm|aphid|insect|worm|bug/,"Scout your field twice a week in the early morning. For armyworm look for ragged leaves and droppings in the funnel. Hand-pick, or use wood ash or neem extract for light attacks. Use a registered pesticide only when damage is spreading, and follow the label and wear protective clothing."],
+[/soil|ph\b|acid|lime|fertili|manure|compost/,"Test your soil pH first. Below 5.5, add agricultural lime and manure. Mix compost or manure into the topsoil each season, rotate crops with legumes such as beans or groundnuts, and keep soil covered with mulch."],
+[/maize|corn|sorghum|millet/,"Plant maize with the first good rains, about 75 cm between rows and 25 cm between plants. Apply basal fertilizer at planting and top dressing 4 to 6 weeks later. Weed within the first 3 weeks."],
+[/chicken|poultry|layer|broiler|hen/,"Feed broilers starter feed first and finisher later. Layers need layer mash with calcium from about 18 weeks. Always give clean fresh water, keep litter dry, and follow your vaccination schedule with a vet."],
+[/goat|cattle|cow|livestock|animal|dip|tick|sheep|pig/,"Keep animals dewormed, dipped and vaccinated on a schedule from your vet. Give clean water, minerals, and enough dry-season feed such as hay or silage."],
+[/water|irrigat|drought|dry|rain/,"Water early morning or evening, mulch to hold moisture, and use drip lines where you can. Water deeply but less often so roots grow down."],
+[/price|market|sell|profit|money|cost/,"Record your costs per crop, add a profit margin, and compare prices at two or three markets before selling. Store grain dry to sell when prices rise, and sell together with other farmers for better bargaining."]];
+function offline(q){var l=q.toLowerCase();for(var i=0;i<KB.length;i++)if(KB[i][0].test(l))return KB[i][1]+" Tell me your crop and location and I will be more specific.";return "Here is how I would approach it: break the problem into soil, water, pests and money, and check each one. Tell me your crop and location and I will be more specific. The search link below has guides and videos on this topic."}
+function showSrc(){lastSrc.slice(0,4).forEach(function(x){if(!x||!/^https?:/.test(x.url))return;var a=document.createElement("a");a.className="lnk";a.href=x.url;a.target="_blank";a.rel="noopener noreferrer";a.textContent="Source: "+(x.title||x.url);$("log").appendChild(a)});$("log").scrollTop=1e9}
+$("askJ").onclick=function(){var q=$("sq").value.trim();if(!q){$("sq").focus();return}go("ask");ask(q)};
+
+/* weather (Open-Meteo, free, no key) */
+var WX={};try{WX=JSON.parse(ls("jv:wx")||"{}")}catch(e){}
+function WC(c){return c===0?"Clear":c<=3?"Partly cloudy":c<=48?"Fog":c<=57?"Drizzle":c<=67?"Rain":c<=77?"Rain":c<=82?"Showers":"Thunderstorm"}
+function wxSum(){var d=WX.d;if(!d)return "";var t=0;d.daily.precipitation_sum.forEach(function(x){t+=x||0});return WX.n+": now "+Math.round(d.current.temperature_2m)+"C, "+WC(d.current.weather_code)+", wind "+Math.round(d.current.wind_speed_10m)+" km/h. Next 7 days: total rain "+Math.round(t)+" mm, highest "+Math.round(Math.max.apply(null,d.daily.temperature_2m_max))+"C, lowest "+Math.round(Math.min.apply(null,d.daily.temperature_2m_min))+"C"}
+var NETMSG="I could not reach the weather service. Inside Claude's preview weather is blocked, so open the hosted web app. Otherwise check your internet and try again.";
+function tmo(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
+async function jget(u){var r=await fetch(u,{signal:tmo(12000)});if(!r.ok)throw new Error("http "+r.status);return r.json()}
+function fu(la,lo){return "https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max&timezone=auto&forecast_days=7"}
+var NETOK=false;
+async function geo(q){NETOK=false;var names=[q,q.split(",")[0].trim()].filter(function(x,i,a){return x&&a.indexOf(x)===i});
+  for(var i=0;i<names.length;i++){try{var j=await jget("https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name="+encodeURIComponent(names[i]));NETOK=true;if(j.results&&j.results.length){var p=j.results[0];return{la:p.latitude,lo:p.longitude,n:p.name+(p.country?", "+p.country:"")}}}catch(e){}}
+  try{var k=await jget("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="+encodeURIComponent(q));NETOK=true;if(k.length)return{la:+k[0].lat,lo:+k[0].lon,n:k[0].display_name.split(",").slice(0,2).join(",")}}catch(e){}
+  return null}
+async function wxFetch(la,lo,name){var j;try{j=await jget(fu(la,lo))}catch(e){j=await jget("/.netlify/functions/weather?lat="+la+"&lon="+lo)}
+  if(!j||!j.current)throw new Error("wx");WX={n:name,t:Date.now(),d:j};ls("jv:wx",JSON.stringify(WX));rWx()}
+async function wxLoad(q){rWx("Looking up "+q+"...");
+  try{var g=await geo(q);if(g){await wxFetch(g.la,g.lo,g.n);return}
+    if(NETOK){rWx("I could not find that place. Try the nearest bigger town, or add the country, for example Chinhoyi, Zimbabwe.");return}
+    var p=await jget("/.netlify/functions/weather?q="+encodeURIComponent(q));if(!p||!p.forecast)throw new Error("wx");WX={n:p.name,t:Date.now(),d:p.forecast};ls("jv:wx",JSON.stringify(WX));rWx()}
+  catch(e){rWx(WX.d?"Showing your last saved forecast. The live forecast could not be reached.":NETMSG)}}
+function rWx(note){var d=WX.d,h=note?'<div class="bx">'+esc(note)+'</div>':"";
+  if(!d){h+='<a class="lnk" href="'+gu("weather forecast "+$("wxQ").value)+'" target="_blank" rel="noopener noreferrer">Open a weather website</a>';$("wxOut").innerHTML=h;applyLang();return}
+  var c=d.current,y=d.daily,adv=[],tot=0;y.precipitation_sum.forEach(function(x){tot+=x||0});
+  if(c.wind_speed_10m>=25)adv.push("Strong wind: do not spray chemicals today.");
+  if(y.precipitation_probability_max[0]>=60||y.precipitation_probability_max[1]>=60||y.precipitation_sum[0]>=5)adv.push("Rain is likely soon: delay spraying and fertilizer, and prepare for planting.");
+  if(y.temperature_2m_max[0]>=35)adv.push("Very hot today: water crops early and give animals shade and extra water.");
+  if(tot<5)adv.push("A dry week is ahead: irrigate and mulch to save moisture.");
+  if(y.temperature_2m_min[0]<=5)adv.push("Cold night: protect seedlings and young animals from frost.");
+  if(!adv.length)adv.push("Conditions look good for field work.");
+  h+='<div class="bx"><div class="mu">'+esc(WX.n)+'</div><div style="display:flex;align-items:center;gap:14px"><b style="font-size:44px">'+Math.round(c.temperature_2m)+'&deg;C</b><div><div>'+WC(c.weather_code)+'</div><div class="mu">'+c.relative_humidity_2m+'% &middot; '+Math.round(c.wind_speed_10m)+' km/h</div></div></div></div>';
+  h+='<div class="bx"><h2>Farm advice from the weather</h2>'+adv.map(function(a){return '<div class="row"><span>'+a+'</span></div>'}).join("")+'</div>';
+  h+='<div class="bx"><h2>7-day forecast</h2>'+y.time.map(function(t,i){return '<div class="row"><span><b>'+new Date(t+"T00:00").toLocaleDateString(undefined,{weekday:"short",day:"numeric"})+'</b><br><span class="mu">'+WC(y.weather_code[i])+'</span></span><span style="text-align:right">'+Math.round(y.temperature_2m_max[i])+'&deg; / '+Math.round(y.temperature_2m_min[i])+'&deg;<br><span class="mu">'+(y.precipitation_sum[i]||0)+' mm &middot; '+(y.precipitation_probability_max[i]||0)+'%</span></span></div>'}).join("")+'</div>';
+  $("wxOut").innerHTML=h;applyLang()}
+function wxOpen(){if(!$("wxQ").value)$("wxQ").value=(D.pf&&D.pf.loc)||WX.n||"";rWx()}
+function wxBoot(){$("wxQ").value=(D.pf&&D.pf.loc)||WX.n||"";if(WX.d)rWx();if(D.pf&&D.pf.loc&&navigator.onLine)wxLoad(D.pf.loc)}
+$("fWx").onsubmit=function(e){e.preventDefault();var q=$("wxQ").value.trim();if(q)wxLoad(q)};
+$("wxGeo").onclick=function(){if(!navigator.geolocation){rWx("Type your town name instead.");return}navigator.geolocation.getCurrentPosition(function(p){wxFetch(p.coords.latitude,p.coords.longitude,"My location").catch(function(){rWx(WX.d?"Showing your last saved forecast. The live forecast could not be reached.":NETMSG)})},function(){rWx("Location permission was not given. Type your town name instead.")},{timeout:10000})};
+
+/* data tools */
+$("bkE").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:"application/json"}));a.download="farm-jarvis-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove()};
+$("bkI").onclick=function(){$("bkF").click()};
+$("bkF").onchange=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var j=JSON.parse(r.result);D=j;D.tx=j.tx||[];D.st=j.st||[];D.tk=j.tk||[];D.pf=j.pf||{};save();renderAll();$("bkMsg").textContent="Backup restored."}catch(x){$("bkMsg").textContent="That file could not be read."}};r.readAsText(f)};
+$("pr").onclick=function(){go("money");setTimeout(function(){window.print()},250)};
+setLang(lang);
+
+/* install */
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;$("instBtn").classList.remove("hidden")});
+$("instBtn").onclick=function(){if(dp){dp.prompt();dp=null;$("instBtn").classList.add("hidden")}};
+if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
+
+/* ===================== V2.0 ===================== */
+var V=window.V2||{},WAN="263787707748",PHN="+263 78 770 7748";
+var SUBS=["pest","market","logi","learn","feed","chem","jobs","comm","help"];
+var PRICES=[],JOBS=[],LOGI=[],KNOW=[],UPD=[],lnT="pfum",fa=0,PHD=null;
+var BACK='<button class="sm" data-a="tab" data-v="ask" style="margin-bottom:10px">&larr; Home</button>';
+function wa(t){return "https://wa.me/"+WAN+"?text="+encodeURIComponent(t)}
+function safe(u){return /^https?:\/\//i.test(u||"")?esc(u):""}
+function acc(a){return a.map(function(i){return '<details class="ac"><summary>'+esc(i[0])+'</summary><div class="acb">'+esc(i[1]).replace(/\n/g,"<br>")+'</div></details>'}).join("")}
+function ctx(){var k=(D.kn||[]).slice(-5).map(function(x){return x.title+": "+x.text}).join(" | ").slice(0,700);return ctx0()+(k?" Farmer's own notes: "+k+".":"")}
+SUBS.forEach(function(id){var d=document.createElement("div");d.id="p-"+id;d.className="hidden";$("hud").appendChild(d)});
+var HUB=[["pest","\uD83D\uDC1B","Pests and diseases"],["market","\uD83D\uDCB0","Market prices"],["logi","\uD83D\uDE9A","Transport"],["learn","\uD83C\uDF31","Learn: Pfumvudza and more"],["feed","\uD83D\uDC04","Feed and medicine"],["chem","\uD83E\uDDEA","Chemicals"],["jobs","\uD83D\uDCBC","Farm jobs"],["comm","\uD83E\uDD1D","Share knowledge"],["help","\uD83D\uDCAC","Help and chat"]];
+$("hub").innerHTML=HUB.map(function(h){return '<button data-a="tab" data-v="'+h[0]+'"><span style="font-size:22px">'+h[1]+'</span>'+h[2]+'</button>'}).join("");
+
+/* ---- admin data files ---- */
+function getJ0(n,cb){if(window.__J&&window.__J[n]){cb(window.__J[n]);return}fetch(n+".json?v="+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){ls("jv:j:"+n,JSON.stringify(j));cb(j)}).catch(function(){try{cb(JSON.parse(ls("jv:j:"+n)||"[]"))}catch(e){cb([])}})}
+function csv(t){var r=[],row=[],f="",q=false,i,c;for(i=0;i<t.length;i++){c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.join("").trim())r.push(row);row=[]}else f+=c}if(f||row.length){row.push(f);if(row.join("").trim())r.push(row)}return r}
+var SHF={jobs:{title:["title","job title","position"],farm:["farm name","farm","employer","company"],place:["location","place","town","area"],type:["job type","type"],apply:["apply link","apply","how to apply","contact","phone","whatsapp"]},prices:{crop:["crop","product"],price:["price"],unit:["unit"],market:["market","place"],date:["date"]},knowledge:{title:["title"],by:["your name","by","name"],text:["what do you know","details","text"]},updates:{title:["title"],text:["text","details","message"],date:["date"],link:["link"]}};
+function sheetRows(n,t){var R=csv(t);if(R.length<2)return [];var H=R[0].map(function(h){return h.toLowerCase().replace(/[^a-z0-9 ]/g,"").trim()}),ap=-1,out=[];H.forEach(function(h,k){if(h.indexOf("approved")===0)ap=k});if(ap<0)return [];
+  var M=SHF[n]||{};R.slice(1).forEach(function(r){if(!/^(yes|y|true|approved|x|1)/i.test((r[ap]||"").trim()))return;var o={};Object.keys(M).forEach(function(k){for(var i=0;i<M[k].length;i++){var idx=H.findIndex(function(h){return h.indexOf(M[k][i])===0});if(idx>=0&&(r[idx]||"").trim()){o[k]=r[idx].trim();break}}});
+    if(n==="jobs"&&o.apply&&!/^https?:/i.test(o.apply)){var d=o.apply.replace(/\D/g,"");if(d.length>=9){if(d[0]==="0")d="263"+d.slice(1);o.apply="https://wa.me/"+d}}
+    if(o.title||o.crop)out.push(o)});return out}
+function getJ(n,cb){var u=((window.APPCFG||{}).sheets||{})[n];if(!u){getJ0(n,cb);return}fetch(u).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){var rows=sheetRows(n,t);ls("jv:j:"+n,JSON.stringify(rows));cb(rows)}).catch(function(){getJ0(n,cb)})}
+function loadJ(){getJ("updates",function(j){UPD=j;renderUpd();checkN()});getJ("jobs",function(j){JOBS=j});getJ("logistics",function(j){LOGI=j});getJ("prices",function(j){PRICES=j});getJ("knowledge",function(j){KNOW=j})}
+function renderUpd(){var u=UPD.slice().sort(function(a,b){return (b.date||"")>(a.date||"")?1:-1}).slice(0,3);$("upd").innerHTML=u.length?u.map(function(x){var l=safe(x.link);return '<div class="row" style="display:block"><b>'+esc(x.title)+'</b> <span class="mu">'+esc(x.date||"")+'</span><div>'+esc(x.text||"")+'</div>'+(l?'<a class="lnk" style="margin-top:6px" target="_blank" rel="noopener noreferrer" href="'+l+'">Read more</a>':'')+'</div>'}).join(""):'<div class="mu">No updates yet.</div>'}
+function v2Boot(){D.pl=D.pl||[];$("tour").style.display=ls("jv:tour:"+me)?"none":"block";D.pr=D.pr||{};D.tc=D.tc||[];D.kn=D.kn||[];D.cs=D.cs||{};D.cx=D.cx||[];loadJ();setTimeout(checkN,4000);if(!window.__nt){window.__nt=setInterval(checkN,300000);setInterval(gPoll,120000)}}
+
+/* ---- notifications ---- */
+function notify(t,b,key){if(!("Notification" in window)||Notification.permission!=="granted"||!me)return;var k="jv:nt:"+me+":"+today()+":"+key;if(ls(k))return;ls(k,"1");
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){navigator.serviceWorker.getRegistration().then(function(r){if(r&&r.showNotification)r.showNotification(t,{body:b,icon:"icons/icon-192.png",tag:key});else new Notification(t,{body:b})}).catch(function(){})}else new Notification(t,{body:b})}catch(e){}}
+function checkN(){if(!me)return;var a=alerts();if(a.due)notify("Farm tasks due",a.due+" task(s) are due today or overdue.","due");if(a.lo)notify("Low stock",a.lo+" stock item(s) are running low.","low");var u=UPD.slice().sort(function(x,y){return (y.date||"")>(x.date||"")?1:-1})[0];if(u)notify("Farm update",u.title,"upd"+u.date+u.title)}
+function nStatus(){return !("Notification" in window)?"This browser does not support notifications.":Notification.permission==="granted"?"Notifications are ON for tasks due, low stock and farm updates (shown when the app is open or installed).":Notification.permission==="denied"?"Notifications are blocked. Allow them in the browser or phone settings for this site.":"Notifications are off."}
+
+/* ---- Gmail alerts (reads only sender and subject; token kept in memory) ---- */
+var GCID=(window.APPCFG||{}).gmailClientId||"",gTok=null,gTc=null;
+function gSt(t){var e=$("gmSt");if(e)e.textContent=t}
+function gLoad(cb){if(window.google&&google.accounts&&google.accounts.oauth2){cb();return}var x=document.createElement("script");x.src="https://accounts.google.com/gsi/client";x.async=true;x.onload=cb;x.onerror=function(){gSt("Could not load Google sign-in. Check your internet connection.")};document.head.appendChild(x)}
+function gConnect(){if(!GCID){gSt("Gmail alerts are not set up yet. The app owner must add a Google Client ID in config.js (see Setup_Guides.txt).");return}
+  gLoad(function(){try{gTc=gTc||google.accounts.oauth2.initTokenClient({client_id:GCID,scope:"https://www.googleapis.com/auth/gmail.metadata",callback:function(r){if(r&&r.access_token){gTok=r.access_token;gSt("Gmail connected. New unread mail will appear as notifications while the app is open.");gPoll()}else gSt("Gmail was not connected.")}});gTc.requestAccessToken({prompt:""})}catch(e){gSt("Could not start Google sign-in.")}})}
+function gShow(L){var e=$("gmL");if(!e)return;e.innerHTML=L.length?L.map(function(x){return '<div class="row"><span><b>'+esc(x.from)+'</b><br><span class="mu">'+esc(x.sub)+'</span></span></div>'}).join(""):'<div class="mu">No unread emails.</div>'}
+async function gPoll(){if(!gTok||!me)return;try{var H={Authorization:"Bearer "+gTok},r=await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages?labelIds=INBOX&labelIds=UNREAD&maxResults=5",{headers:H});
+  if(r.status===401||r.status===403){gTok=null;gSt("Gmail needs to be connected again. Tap Connect Gmail.");return}
+  var j=await r.json(),ids=(j.messages||[]).map(function(m){return m.id}),seen=[],L=[],i;try{seen=JSON.parse(ls("jv:gs:"+me)||"[]")}catch(e){}
+  for(i=0;i<ids.length;i++){var m=await (await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/"+ids[i]+"?format=metadata&metadataHeaders=From&metadataHeaders=Subject",{headers:H})).json(),hd={};((m.payload||{}).headers||[]).forEach(function(x){hd[x.name]=x.value});L.push({id:ids[i],from:(hd.From||"").replace(/<.*>/,"").replace(/"/g,"").trim()||hd.From||"Unknown sender",sub:hd.Subject||"(no subject)"})}
+  L.forEach(function(x){if(seen.indexOf(x.id)<0){notify("Gmail: "+x.from,x.sub,"gm"+x.id);seen.push(x.id)}});ls("jv:gs:"+me,JSON.stringify(seen.slice(-50)));gShow(L)}catch(e){gSt("Could not check Gmail right now.")}}
+function gStatusText(){return GCID?"Connect to get a notification for each new unread email. The app reads only the sender and subject, and you need to connect again each time you open the app.":"Gmail alerts need a one-time setup by the app owner (see Setup_Guides.txt)."}
+/* ---- sub screens ---- */
+function renderSub(id){({pest:rPest,market:rMarket,logi:rLogi,learn:rLearn,feed:rFeed,chem:rChem,jobs:rJobs,comm:rComm,help:rHelp})[id]()}
+
+function rPest(){$("p-pest").innerHTML=BACK+'<div class="bx"><h2>Identify by photo</h2><div class="mu">Take a clear, close photo of the affected leaf, stem, fruit or plant. Needs internet.</div><form id="fPh" style="margin-top:8px"><label>Crop (optional)<input id="phC" placeholder="e.g. maize"></label><input type="file" id="phF" accept="image/*"><img id="phI" alt="Your photo" style="max-width:100%;border-radius:6px;display:none"><button class="go">Identify and advise</button></form><div id="phO" class="m j" style="display:none;margin-top:10px"></div></div><div class="bx"><h2>Pest and disease guide (Zimbabwe)</h2><input id="pdQ" placeholder="Search: crop, sign or name" aria-label="Search the guide"><div id="pdL" style="margin-top:8px"></div></div>';PHD=null;pdList("")}
+function pdList(q){q=q.toLowerCase();var L=(V.diseases||[]).filter(function(d){return !q||(d.crop+" "+d.name+" "+d.signs).toLowerCase().indexOf(q)>-1});$("pdL").innerHTML=L.length?L.map(function(d){return '<details class="ac"><summary>'+esc(d.crop)+': '+esc(d.name)+'</summary><div class="acb"><b>Signs:</b> '+esc(d.signs)+'<br><b>Farm practice:</b> '+esc(d.cult)+'<br><b>Traditional and low-cost:</b> '+esc(d.trad)+'<br><b>Chemicals:</b> '+esc(d.chem)+'</div></details>'}).join(""):'<div class="mu">No match. Try another word or ask Jarvis.</div>'}
+function shrink(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.8))};im.src=r.result};r.readAsDataURL(f)}
+async function diag(){var o=$("phO");o.style.display="block";if(!PHD){o.textContent="Please take or choose a photo first.";return}o.textContent="Looking at your photo...";
+  var c=$("phC").value.trim(),q="This is a photo from a farm"+(c?" (crop: "+c+")":"")+". Identify the most likely pest, disease, nutrient problem or damage. Give: 1) the most likely cause and how sure you are, 2) other possibilities, 3) how to confirm, 4) what to do now: farm practices, traditional or low-cost options, and when a registered chemical or an extension officer is needed (give no doses). Under 200 words, plain text, in "+LN[lang]+".";
+  try{var r=await fetch("/.netlify/functions/ask",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({context:ctx(),messages:[{role:"user",content:q}],image:{media_type:"image/jpeg",data:PHD}})});if(!r.ok)throw 0;var j=await r.json();if(!j.text)throw 0;o.textContent=strip(j.text);speak(o.textContent)}
+  catch(e){o.textContent="Photo identification needs internet and the hosted app with the AI key switched on. Meanwhile, search the guide below by what you see, for example yellow streaks or holes in leaves.";speak(o.textContent)}}
+
+function tap2(b,fn){if(b.dataset.arm==="1"){fn();return}b.dataset.arm="1";var o=b.textContent;b.textContent="Sure?";setTimeout(function(){if(b.isConnected){b.dataset.arm="";b.textContent=o}},3000)}
+function formOr(k,t){var f=((window.APPCFG||{}).forms||{})[k];return /^https?:\/\//i.test(f||"")?f:wa(t)}
+function allCrops(){return (V.crops||[]).concat((D.cx||[]).map(function(c){return [c[0],c[1],"My products"]}))}
+function cropUnit(n){var c=allCrops().filter(function(x){return x[0]===n})[0];return c?c[1]:"unit"}
+function lastLog(n){var l=(D.pl||[]).filter(function(x){return x.crop===n});return l.length?l[l.length-1]:null}
+function rMarket(){var A=allCrops(),pf=formOr("prices","Hello, I want to report a market price:\nProduct:\nPrice (US$):\nUnit:\nMarket:\nDate:");
+  $("p-market").innerHTML=BACK+'<div class="bx"><h2>Log a price and work out profit</h2><div class="mu">Record a price you saw or sold at. Add your quantity and costs to see your profit. Your log is kept on your phone.</div><form id="fMl" style="margin-top:8px"><label>Product<select name="crop">'+A.map(function(c){return '<option>'+esc(c[0])+'</option>'}).join("")+'</select></label><div class="two"><label>Price per <span id="mkU"></span> ($)<input name="p" type="number" step="any" min="0" required inputmode="decimal"></label><label>Quantity<input name="q" type="number" step="any" min="0" value="1" required inputmode="decimal"></label></div><div class="two"><label>My total cost ($, optional)<input name="c" type="number" step="any" min="0" inputmode="decimal"></label><label>Market or buyer<input name="m" placeholder="e.g. Mbare"></label></div><label>Date<input name="d" type="date" value="'+today()+'"></label><label style="display:flex;gap:10px;align-items:center;color:var(--ink)"><input type="checkbox" name="s" style="width:22px;min-height:22px">Also record this as a sale in Money</label><div class="res" id="rMkp"></div><button class="go">Save to my price log</button></form><div class="mu" id="mkMsg" role="status" style="margin-top:6px"></div></div><div class="bx" id="mkLog"></div><div class="bx"><h2>Prices by product</h2><div class="mu">Posted prices come from the app team. Tap Log to record your own price, or Find to ask Jarvis to search for a current price. Always confirm with the buyer.</div><input id="mkQ" placeholder="Search crop or product" aria-label="Search crop" style="margin-top:8px"><a class="lnk" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="'+esc(pf)+'">Report a market price to the team</a></div><div class="bx" id="mkL"></div><div class="bx"><h2>Add another product</h2><form id="fMk"><div class="two"><label>Name<input name="name" required></label><label>Unit<input name="unit" placeholder="kg, tonne, head" required></label></div><button class="go">Add to list</button></form></div>';mkUnit();mkList("");mkLog()}
+function mkUnit(){var f=$("fMl");if(f&&$("mkU"))$("mkU").textContent=cropUnit(f.elements.crop.value)}
+function mkCalc(){var f=$("fMl");if(!f)return;var p=parseFloat(f.elements.p.value),q=parseFloat(f.elements.q.value),c=parseFloat(f.elements.c.value)||0,r=$("rMkp");if(!(p>=0)||!(q>0)){r.style.display="none";return}
+  var rev=p*q,pr=rev-c,u=esc(cropUnit(f.elements.crop.value));out("rMkp","Revenue: <b>"+money(rev)+"</b><br>Costs: "+money(c)+"<br>Profit: <b class=\""+(pr>=0?"p":"n")+"\">"+money(pr)+"</b><br>Profit per "+u+": "+money(pr/q)+"<br>Margin: "+(rev?r2(pr/rev*100):0)+"%"+(c?"<br>Break-even price: "+money(c/q)+" per "+u:""))}
+function mkLog(){var L=(D.pl||[]).slice().reverse(),R=0,C=0,g={};L.forEach(function(x){R+=x.p*x.q;C+=x.c||0;var o=g[x.crop]=g[x.crop]||{n:0,s:0,b:0,m:""};o.n++;o.s+=x.p;if(x.p>=o.b){o.b=x.p;o.m=x.m||""}});
+  var h='<h2>My price log</h2>';
+  if(!L.length)h+='<div class="mu">Nothing logged yet. Save your first price above.</div>';
+  else{h+='<div class="kp" style="margin-bottom:8px"><div><b>'+money(R)+'</b><span>Revenue</span></div><div><b>'+money(C)+'</b><span>Costs</span></div><div><b class="'+(R-C>=0?"p":"n")+'">'+money(R-C)+'</b><span>Profit</span></div></div>';
+    var G=Object.keys(g).filter(function(k){return g[k].n>1});if(G.length)h+='<div class="mu" style="margin-bottom:6px">Your average and best prices</div>'+G.map(function(k){return '<div class="row"><span><b>'+esc(k)+'</b> <span class="mu">'+g[k].n+' entries</span></span><span>avg $'+r2(g[k].s/g[k].n)+' &middot; best $'+g[k].b+(g[k].m?' ('+esc(g[k].m)+')':'')+'</span></div>'}).join("");
+    h+='<div class="mu" style="margin:10px 0 4px">Latest entries</div>'+L.slice(0,30).map(function(x){var rev=x.p*x.q,pr=rev-(x.c||0);return '<div class="row"><span><b>'+esc(x.crop)+'</b> <span class="mu">'+esc(x.d)+(x.m?' &middot; '+esc(x.m):'')+'</span><br><span class="mu">$'+x.p+' x '+x.q+' '+esc(x.unit)+' = '+money(rev)+(x.c?' &middot; cost '+money(x.c):'')+'</span></span><span style="display:flex;gap:6px;align-items:center"><span class="'+(pr>=0?"p":"n")+'">'+money(pr)+'</span><button class="sm" data-a="mldel" data-v="'+x.id+'" aria-label="Delete log entry">x</button></span></div>'}).join("")}
+  $("mkLog").innerHTML=h}
+function mkList(q){q=(q||"").toLowerCase();var cat="",h="";allCrops().forEach(function(c){if(q&&(c[0]+" "+c[2]).toLowerCase().indexOf(q)<0)return;if(c[2]!==cat){cat=c[2];h+='<h2 style="margin:12px 0 4px">'+esc(cat)+'</h2>'}
+  var m=lastLog(c[0]),old=(D.pr||{})[c[0]],pub=PRICES.filter(function(p){return String(p.crop).toLowerCase()===c[0].toLowerCase()})[0];
+  h+='<div class="row"><span><b>'+esc(c[0])+'</b> <span class="mu">per '+esc(c[1])+'</span>'+(pub?'<br><span class="p">Posted: $'+esc(pub.price)+' per '+esc(pub.unit||c[1])+'</span> <span class="mu">'+esc(pub.market||"")+' '+esc(pub.date||"")+'</span>':'')+(m?'<br><span class="mu">My latest: $'+esc(m.p)+' ('+esc(m.d)+')</span>':(old?'<br><span class="mu">My price: $'+esc(old.p)+' ('+esc(old.d)+')</span>':''))+'</span><span style="display:flex;gap:6px"><button class="sm" data-a="mklog" data-v="'+esc(c[0])+'">Log</button><button class="sm" data-a="mkfind" data-v="'+esc(c[0])+'">Find</button></span></div>'});
+  $("mkL").innerHTML=h||'<div class="mu">No match.</div>'}
+
+function rLogi(){$("p-logi").innerHTML=BACK+'<div class="bx"><h2>Transport for your harvest</h2><div class="mu">Listed from public information. Visit the website or call to confirm services, prices and contact details before you book.</div><div id="lgL" style="margin-top:8px"></div><a class="lnk" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/'+encodeURIComponent("truck hire transport near me")+'">Find transporters near me (Maps)</a><button data-a="logask" style="width:100%">Ask Jarvis for transport options</button></div><div class="bx"><h2>My transport contacts</h2><form id="fTc"><div class="two"><label>Name<input name="n" required></label><label>Phone<input name="p" type="tel" required></label></div><label>Notes<input name="t" placeholder="Truck size, area, price"></label><button class="go">Save contact</button></form><div id="tcL" style="margin-top:8px"></div></div><div class="bx"><h2>Transport cost calculator</h2><form id="fLc"><div class="two"><label>Distance one way (km)<input name="d" type="number" min="0" step="any" required></label><label>Rate ($ per km)<input name="r" type="number" min="0" step="any" required></label></div><div class="two"><label>Load (tonnes)<input name="l" type="number" min="0.01" step="any" required></label><label>Trip<select name="rt"><option value="2">Round trip</option><option value="1">One way</option></select></label></div><button class="go">Calculate</button></form><div class="res" id="rLc"></div></div>';
+  $("lgL").innerHTML=LOGI.length?LOGI.map(function(x){var w=safe(x.web),p=String(x.phone||"").replace(/[^+\d]/g,"");return '<div class="row" style="display:block"><b>'+esc(x.name)+'</b> <span class="mu">'+esc(x.area||"")+'</span><div>'+esc(x.services||"")+'</div><div style="display:flex;gap:6px;margin-top:6px">'+(w?'<a class="lnk" style="margin:0" target="_blank" rel="noopener noreferrer" href="'+w+'">Website</a>':'')+(p?'<a class="lnk" style="margin:0" href="tel:'+p+'">Call</a>':'')+'</div></div>'}).join(""):'<div class="mu">No companies listed yet.</div>';tcShow()}
+function tcShow(){$("tcL").innerHTML=(D.tc||[]).length?D.tc.map(function(c){var p=String(c.p).replace(/[^+\d]/g,"");return '<div class="row"><span><b>'+esc(c.n)+'</b><br><span class="mu">'+esc(c.t||"")+'</span></span><span style="display:flex;gap:6px"><a class="lnk" style="margin:0" href="tel:'+p+'">Call</a><button class="sm" data-a="tcdel" data-v="'+c.id+'" aria-label="Delete contact">x</button></span></div>'}).join(""):'<div class="mu">No contacts saved yet.</div>'}
+
+function rLearn(){var T2=[["pfum","Pfumvudza"],["trad","Traditional"],["csa","Climate-smart"]];
+  var h=BACK+'<div class="bx"><h2>Learn</h2><div class="chips" style="margin:0">'+T2.map(function(t){return '<button data-a="lnt" data-v="'+t[0]+'" class="'+(lnT===t[0]?'go':'')+'">'+t[1]+'</button>'}).join("")+'</div></div><div class="bx">';
+  if(lnT==="pfum")h+='<h2>Pfumvudza / Intwasa</h2>'+acc(V.pfum||[])+'</div><div class="bx"><h2>Pfumvudza calculator</h2><form id="fPz"><label>Number of plots<input name="n" type="number" min="1" value="1" required></label><button class="go">Calculate</button></form><div class="res" id="rPz"></div>';
+  else if(lnT==="trad")h+='<h2>Traditional farming methods</h2>'+acc(V.trad||[]);
+  else h+='<h2>Climate-smart agriculture</h2>'+acc(V.csa||[])+'</div><div class="bx"><h2>My climate-smart actions</h2>'+(V.csaList||[]).map(function(t,i){return '<label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:15px;padding:6px 0"><input type="checkbox" style="width:22px;min-height:22px" data-cs="'+i+'" '+((D.cs||{})[i]?'checked':'')+'>'+esc(t)+'</label>'}).join("")+'<div class="res" id="rCs" style="display:block"></div>';
+  $("p-learn").innerHTML=h+'</div>';if(lnT==="csa")csaShow()}
+function csaShow(){var n=0,t=(V.csaList||[]).length;for(var i=0;i<t;i++)if((D.cs||{})[i])n++;$("rCs").textContent="You use "+n+" of "+t+" climate-smart actions."+(n>=t?" Excellent!":" Pick one more to start this season.")}
+
+function rFeed(){var F=V.feed||[];$("p-feed").innerHTML=BACK+'<div class="bx"><h2>Feed guide by animal</h2><div class="mu">Typical values. Confirm with your feed supplier or a nutritionist.</div><label style="margin-top:8px">Animal<select id="fSel">'+F.map(function(x,i){return '<option value="'+i+'"'+(i===fa?' selected':'')+'>'+esc(x.a)+'</option>'}).join("")+'</select></label><div id="fOut"></div></div>'
+  +'<div class="bx"><h2>Feed mix calculator (Pearson square)</h2><div class="mu">Mixes two ingredients to reach a target protein. Typical protein: maize 9, wheat bran 15, sunflower cake 28 to 35, cottonseed cake 38, soya meal 44 to 48, fish meal 60. Check the label. Minerals, calcium and a premix must be added separately.</div><form id="fPe"><div class="two"><label>Target protein %<input name="t" type="number" step="any" required></label><label>Total feed (kg)<input name="kg" type="number" step="any" value="100" required></label></div><div class="two"><label>Ingredient A<input name="na" value="Maize"></label><label>Protein % of A<input name="pa" type="number" step="any" required></label></div><div class="two"><label>Ingredient B<input name="nb" value="Soya meal"></label><label>Protein % of B<input name="pb" type="number" step="any" required></label></div><button class="go">Calculate mix</button></form><div class="res" id="rPe"></div></div>'
+  +'<div class="bx"><h2>Medicine dose calculator</h2><div class="mu">Uses the dose written on the label or given by your vet. It does not choose a medicine or a dose for you.</div><form id="fMd"><div class="two"><label>Label dose (mg per kg)<input name="d" type="number" step="any" required></label><label>Animal weight (kg)<input name="w" type="number" step="any" required></label></div><label>Product strength (mg per ml)<input name="c" type="number" step="any" required></label><button class="go">Calculate</button></form><div class="res" id="rMd"></div></div>'
+  +'<div class="bx"><h2>Animal medicine safety</h2>'+acc(V.med||[])+'</div>';fShow()}
+function fShow(){var F=V.feed||[];if(F[fa])$("fOut").innerHTML=acc(F[fa].s)}
+
+function rChem(){$("p-chem").innerHTML=BACK+'<div class="bx"><h2>Using chemicals safely</h2>'+acc(V.chem||[])+'</div><div class="bx"><h2>Spray mixing calculator</h2><div class="mu">Enter the rate and spray volume from the product label. This only does the arithmetic.</div><form id="fCh"><div class="two"><label>Label rate per hectare<input name="r" type="number" step="any" required></label><label>Unit<select name="u"><option>ml</option><option>g</option></select></label></div><div class="two"><label>Area to spray (square metres)<input name="a" type="number" step="any" required></label><label>Spray volume (litres per ha)<input name="v" type="number" step="any" required></label></div><label>Sprayer tank size (litres)<input name="k" type="number" step="any" value="16" required></label><button class="go">Calculate</button></form><div class="res" id="rCh"></div></div>'}
+
+function rJobs(){$("p-jobs").innerHTML=BACK+'<div class="bx"><h2>Farm job offers</h2><div class="mu">Tap Apply to contact the farm. Check the farm and the job carefully, and never pay money to get a job.</div><div id="jbL" style="margin-top:8px"></div></div><div class="bx"><h2>Post a farm job</h2><div class="mu">Farm owners can send their job details and it will be added to this list.</div><a class="lnk" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="'+esc(formOr("jobs","Hello, I want to post a farm job on Farm J.A.R.V.I.S.\nFarm name:\nLocation:\nJob title:\nHow to apply:"))+'">Send job details on WhatsApp</a><a class="lnk" target="_blank" rel="noopener noreferrer" href="'+gu("farm jobs Zimbabwe agriculture vacancies")+'">Search more farm jobs</a></div>';
+  $("jbL").innerHTML=JOBS.length?JOBS.map(function(j){var l=safe(j.apply);return '<div class="row" style="display:block"><b>'+esc(j.title)+'</b>'+(j.sample?'<span class="tag">SAMPLE</span>':'')+'<div class="mu">'+esc(j.farm||"")+' &middot; '+esc(j.place||"")+' &middot; '+esc(j.type||"")+'</div>'+(l?'<a class="lnk" style="margin:6px 0 0" target="_blank" rel="noopener noreferrer" href="'+l+'">Apply</a>':'')+'</div>'}).join(""):'<div class="mu">No jobs listed yet.</div>'}
+
+function rComm(){$("p-comm").innerHTML=BACK+'<div class="bx"><h2>Share your farming knowledge</h2><div class="mu">Add a tip, method or lesson. It is saved in your notes and Jarvis will use it when answering you. You can also send it to the Farm J.A.R.V.I.S. team to be reviewed and added for all farmers.</div><form id="fKn" style="margin-top:8px"><label>Title<input name="title" required placeholder="e.g. Making ash spray for aphids"></label><label>Crop or animal<input name="topic"></label><label>What do you know?<textarea name="text" required placeholder="Describe what you do and what result you got"></textarea></label><label>Your name and area<input name="by"></label><div class="two"><button class="go">Save to my notes</button><button type="button" data-a="knsend">Send to team</button></div><div class="mu" id="knMsg" role="status"></div></form></div><div class="bx"><h2>My notes</h2><div id="knM"></div></div><div class="bx"><h2>Knowledge from other farmers and the team</h2><div id="knC"></div></div>';knShow()}
+function knShow(){$("knM").innerHTML=(D.kn||[]).length?D.kn.map(function(k){return '<details class="ac"><summary>'+esc(k.title)+'</summary><div class="acb">'+esc(k.text)+'<div class="mu">'+esc(k.topic||"")+' '+esc(k.d||"")+'</div><div style="display:flex;gap:6px;margin-top:6px"><a class="lnk" style="margin:0" target="_blank" rel="noopener noreferrer" href="'+esc(formOr("knowledge","Farming knowledge from "+(k.by||"a farmer")+":\n"+k.title+"\n"+k.text))+'">Send to team</a><button class="sm" data-a="kndel" data-v="'+k.id+'">Delete</button></div></div></details>'}).join(""):'<div class="mu">No notes yet.</div>';
+  $("knC").innerHTML=KNOW.length?KNOW.map(function(k){return '<details class="ac"><summary>'+esc(k.title)+'</summary><div class="acb">'+esc(k.text)+'<div class="mu">By '+esc(k.by||"a farmer")+'</div></div></details>'}).join(""):'<div class="mu">Nothing here yet.</div>'}
+
+function rHelp(){$("p-help").innerHTML=BACK+accountBox()+'<div class="bx"><h2>Live help and chat</h2><div class="mu">Need help or more information? Chat with the Farm J.A.R.V.I.S. team or call.</div><a class="lnk" style="margin-top:8px" target="_blank" rel="noopener noreferrer" href="'+wa("Hello Farm J.A.R.V.I.S. support, I need help with:")+'">Chat on WhatsApp ('+PHN+')</a><a class="lnk" href="tel:+'+WAN+'">Call '+PHN+'</a><button data-a="tab" data-v="ask" style="width:100%">Chat with Jarvis now</button><button data-a="share" style="width:100%;margin-top:8px">Share this app with a farmer</button></div>'
+  +'<div class="bx"><h2>Notifications</h2><div class="mu" id="nSt">'+nStatus()+'</div><div class="two" style="margin-top:8px"><button data-a="nen">Turn on</button><button data-a="ntest">Test</button></div><h2 style="margin-top:14px">Gmail alerts</h2><div class="mu" id="gmSt">'+gStatusText()+'</div><div class="two" style="margin-top:8px"><button data-a="gcon">Connect Gmail</button><button data-a="gdis">Disconnect</button></div><div id="gmL" style="margin-top:8px"></div><a class="lnk" style="margin-top:6px" target="_blank" rel="noopener noreferrer" href="https://mail.google.com">Open Gmail</a></div>'
+  +'<div class="bx"><h2>Help topics</h2>'+acc(V.faq||[])+'</div>'
+  +'<div class="bx"><h2>What is new in V2.0</h2><div class="acb">Pest and disease photo help and guide, market prices, transport, Pfumvudza guide and calculator, traditional methods, climate-smart actions, feed guide and calculators, medicine and chemical safety, farm jobs, community knowledge, farm updates, notifications and live help.</div></div>'}
+
+/* ---- actions ---- */
+document.addEventListener("click",function(e){var b=e.target.closest("[data-a]");if(!b)return;var a=b.dataset.a,v=b.dataset.v;
+  if(a==="gcon")gConnect();else if(a==="gdis"){gTok=null;gShow([]);gSt("Gmail disconnected.")}
+  else if(a==="tourx"){ls("jv:tour:"+me,"1");$("tour").style.display="none"}
+  else if(a==="share"){var su=(window.APPCFG||{}).siteUrl||location.href,st="Farm J.A.R.V.I.S. - a free farm assistant with weather, prices, records and advice in English, Shona and Ndebele.";if(navigator.share){navigator.share({title:"Farm J.A.R.V.I.S.",text:st,url:su}).catch(function(){})}else window.open("https://wa.me/?text="+encodeURIComponent(st+" "+su),"_blank")}
+  else if(a==="news"){ask("What are the latest agricultural news and updates for farmers in Zimbabwe this week? Use web search and give the source and date.")}
+  else if(a==="mklog"){var f=$("fMl");f.elements.crop.value=v;mkUnit();mkCalc();f.scrollIntoView({behavior:"smooth",block:"start"});f.elements.p.focus()}
+  else if(a==="mldel"){tap2(b,function(){D.pl=(D.pl||[]).filter(function(x){return x.id!==v});save();mkLog();mkList($("mkQ").value);mkCalc()})}
+  else if(a==="mkfind"){go("ask");ask("What is the current market price of "+v+" in Zimbabwe? Search the web and give the price range, the unit, the source and the date. Say clearly if you are not sure.")}
+  else if(a==="logask"){go("ask");ask("Which transport or logistics options can a smallholder farmer in Zimbabwe use to move harvested crops to market? Search the web and list companies or ways to find them, with how to contact them.")}
+  else if(a==="tcdel"){D.tc=D.tc.filter(function(x){return x.id!==v});save();tcShow()}
+  else if(a==="kndel"){D.kn=D.kn.filter(function(x){return x.id!==v});save();knShow()}
+  else if(a==="knsend"){var f=$("fKn"),t=f.elements.title.value.trim(),x=f.elements.text.value.trim();if(!t||!x){$("knMsg").textContent="Please fill in the title and what you know.";return}window.open(formOr("knowledge","Farming knowledge from "+(f.elements.by.value||"a farmer")+":\n"+t+"\n"+x),"_blank")}
+  else if(a==="lnt"){lnT=v;rLearn()}
+  else if(a==="nen"){if(!("Notification" in window)){$("nSt").textContent=nStatus();return}Notification.requestPermission().then(function(){$("nSt").textContent=nStatus();checkN()})}
+  else if(a==="ntest"){if("Notification" in window&&Notification.permission==="granted"){var k="jv:nt:"+me+":"+today()+":test";try{ls(k,"")}catch(x){}notify("Farm J.A.R.V.I.S.","Notifications are working.","test"+Date.now())}else $("nSt").textContent="Turn notifications on first. "+nStatus()}});
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#fMl"))mkCalc();if(e.target.id==="pdQ")pdList(e.target.value);if(e.target.id==="mkQ")mkList(e.target.value)});
+document.addEventListener("change",function(e){var t=e.target;
+  if(t.id==="phF"&&t.files[0])shrink(t.files[0],function(u){PHD=u.split(",")[1];$("phI").src=u;$("phI").style.display="block"});
+  if(t.name==="crop"&&t.form&&t.form.id==="fMl"){mkUnit();mkCalc()}
+  if(t.id==="fSel"){fa=parseInt(t.value,10)||0;fShow()}
+  if(t.dataset&&t.dataset.cs!==undefined){D.cs=D.cs||{};D.cs[t.dataset.cs]=t.checked;save();csaShow()}});
+function out(id,html){var r=$(id);r.style.display="block";r.innerHTML=html}
+function r2(x){return Math.round(x*100)/100}
+document.addEventListener("submit",function(e){var f=e.target,id=f.id,o={};if(!id)return;new FormData(f).forEach(function(v,k){o[k]=v});var n=function(k){return parseFloat(o[k])};
+  if(id==="fPh"){e.preventDefault();diag()}
+  else if(id==="fMl"){e.preventDefault();var P=n("p"),Q=n("q"),Cc=n("c")||0,u=cropUnit(o.crop);(D.pl=D.pl||[]).push({id:uid(),crop:o.crop,unit:u,p:P,q:Q,c:Cc,m:(o.m||"").trim(),d:o.d||today()});if(o.s==="on")D.tx.push({id:uid(),t:"sale",a:P*Q,c:o.crop,n:"Market log",d:o.d||today()});save();renderAll();f.elements.p.value="";f.elements.c.value="";f.elements.m.value="";f.elements.s.checked=false;$("rMkp").style.display="none";$("mkMsg").textContent="Saved. Profit on this entry: "+money(P*Q-Cc)+".";mkLog();mkList($("mkQ").value)}
+  else if(id==="fMk"){e.preventDefault();(D.cx=D.cx||[]).push([o.name.trim(),o.unit.trim()]);save();rMarket()}
+  else if(id==="fTc"){e.preventDefault();(D.tc=D.tc||[]).push({id:uid(),n:o.n.trim(),p:o.p.trim(),t:(o.t||"").trim()});save();f.reset();tcShow()}
+  else if(id==="fLc"){e.preventDefault();var tot=n("d")*n("r")*n("rt"),pt=tot/n("l");out("rLc","Total: <b>"+money(tot)+"</b><br>Per tonne: <b>"+money(pt)+"</b><br>Per 50 kg bag: <b>"+money(pt/20)+"</b>")}
+  else if(id==="fPz"){e.preventDefault();var p=n("n");out("rPz","<b>"+p+" plot(s)</b><br>Area: "+(624*p).toLocaleString()+" square metres ("+r2(624*p/10000)+" ha)<br>Planting lines (28 stations each): "+52*p+"<br>Planting stations: "+(1456*p).toLocaleString()+"<br>Plants after thinning (2 per station): "+(2912*p).toLocaleString()+"<br>Seeds to plant (3 per station): "+(4368*p).toLocaleString()+"<br>Basal fertilizer at 5 g per station: "+r2(7.28*p)+" kg<br><span class=\"mu\">Follow your Agritex officer's advice for seed type and top dressing.</span>")}
+  else if(id==="fPe"){e.preventDefault();var t=n("t"),pa=n("pa"),pb=n("pb"),kg=n("kg"),lo=Math.min(pa,pb),hi=Math.max(pa,pb);if(pa===pb||t<=lo||t>=hi){out("rPe","The target protein must be between the protein of A ("+pa+"%) and B ("+pb+"%).");return}
+    var A=Math.abs(pb-t),B=Math.abs(pa-t),sa=A/(A+B);out("rPe","Use <b>"+r2(sa*100)+"%</b> "+esc(o.na)+" = <b>"+r2(kg*sa)+" kg</b><br>and <b>"+r2((1-sa)*100)+"%</b> "+esc(o.nb)+" = <b>"+r2(kg*(1-sa))+" kg</b><br>Result is about "+t+"% protein. Add minerals, calcium and a premix separately.")}
+  else if(id==="fMd"){e.preventDefault();var mg=n("d")*n("w");out("rMd","Total dose: <b>"+r2(mg)+" mg</b><br>Volume of a "+n("c")+" mg/ml product: <b>"+r2(mg/n("c"))+" ml</b><br><span class=\"mu\">Check the label or ask your vet before giving it. Respect the withdrawal period.</span>")}
+  else if(id==="fCh"){e.preventDefault();var ha=n("a")/10000,pr=n("r")*ha,w=n("v")*ha,tk=w/n("k");out("rCh","Product needed: <b>"+r2(pr)+" "+esc(o.u)+"</b><br>Water needed: <b>"+r2(w)+" L</b><br>Tanks to spray: <b>"+r2(tk)+"</b><br>Product per tank: <b>"+r2(pr/tk)+" "+esc(o.u)+"</b><br><span class=\"mu\">Read the label for safety, re-entry and pre-harvest times.</span>")}
+  else if(id==="fKn"){e.preventDefault();(D.kn=D.kn||[]).push({id:uid(),title:o.title.trim(),topic:(o.topic||"").trim(),text:o.text.trim(),by:(o.by||"").trim(),d:today()});save();f.reset();knShow()}});
+
+/* ===================== ONLINE ACCOUNTS (work on any device) ===================== */
+var pushT=null,pushing=false,syncTxt="";
+function tok(u){return ls("jv:tok:"+u)||""}
+function nowT(){return new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}
+function setSync(t){syncTxt=t;var a=$("syncSt"),b=$("acSt");if(a)a.textContent=t;if(b)b.textContent=t}
+function normD(){D.tx=D.tx||[];D.st=D.st||[];D.tk=D.tk||[];D.pf=D.pf||{};D.pl=D.pl||[];D.pr=D.pr||{};D.tc=D.tc||[];D.kn=D.kn||[];D.cs=D.cs||{};D.cx=D.cx||[]}
+async function api(path,method,body,t){var o={method:method,headers:{"content-type":"application/json"}},ac=new AbortController(),to=setTimeout(function(){ac.abort()},15000);if(t)o.headers.Authorization="Bearer "+t;if(body)o.body=JSON.stringify(body);o.signal=ac.signal;
+  try{var r=await fetch(path,o);clearTimeout(to);if(!/json/.test(r.headers.get("content-type")||""))return {down:true};var j=await r.json();return {ok:r.ok,status:r.status,j:j}}catch(e){clearTimeout(to);return {down:true}}}
+$("fAuth").onsubmit=async function(e){e.preventDefault();var u=$("user").value.trim().toLowerCase(),pw=$("pass").value,nm=reg?$("fullname").value.trim():"",er=$("err");er.textContent="";
+  if(!/^[a-z0-9._-]{3,30}$/.test(u)){er.textContent="Username: 3 to 30 letters, numbers, dot, dash or underscore. No spaces.";return}
+  $("go").disabled=true;var r=await api("/api/auth","POST",{action:reg?"register":"login",username:u,password:pw,name:nm});$("go").disabled=false;
+  if(r.down){var h=await hash(pw);
+    if(reg){if(users[u]){er.textContent="That username is taken on this device. Try another.";return}users[u]={name:nm||u,h:h};ls("jv:users",JSON.stringify(users))}
+    else if(!users[u]||!users[u].h||users[u].h!==h){er.textContent="I could not reach the online server. Check your internet connection and try again.";return}
+    ls("jv:session",u);enter(u);return}
+  if(!r.ok){er.textContent=(r.j&&r.j.error)||"Something went wrong. Please try again.";return}
+  ls("jv:tok:"+u,r.j.token);users[u]={name:r.j.name,cloud:true};ls("jv:users",JSON.stringify(users));
+  await pullCloud(u,true);ls("jv:session",u);enter(u)};
+function applyServer(u,s){ls("jv:data:"+u,JSON.stringify(s.data));ls("jv:ts:"+u,String(s.updatedAt||0));ls("jv:dirty:"+u,"");if(me===u){D=s.data;normD();renderAll();if(tab==="market"){mkLog();mkList($("mkQ")?$("mkQ").value:"")}}}
+async function pullCloud(u,initial){var t=tok(u);if(!t)return;var r=await api("/api/data","GET",null,t);if(r.down){if(me===u)setSync("Offline: using the copy on this device");return}
+  if(r.status===401){ls("jv:tok:"+u,"");if(me===u)setSync("Online session ended. Log out and log in again to keep syncing.");return}
+  if(!r.ok)return;var sv=r.j||{},lts=parseInt(ls("jv:ts:"+u)||"0",10),ld=null;try{ld=JSON.parse(ls("jv:data:"+u)||"null")}catch(e){}
+  if(sv.data&&(sv.updatedAt||0)>lts&&!ls("jv:dirty:"+u)){applyServer(u,sv);if(me===u)setSync("Synced "+nowT())}
+  else if(ld&&(!sv.data||lts>(sv.updatedAt||0)||ls("jv:dirty:"+u))){await pushCloud(u,!sv.data&&lts===0)}
+  else if(me===u)setSync("Synced "+nowT())}
+function save(){var t=Date.now();ls("jv:data:"+me,JSON.stringify(D));ls("jv:ts:"+me,String(t));if(tok(me)){ls("jv:dirty:"+me,"1");clearTimeout(pushT);pushT=setTimeout(function(){pushCloud(me)},1500);setSync("Saving...")}}
+async function pushCloud(u,force){if(!tok(u))return;if(pushing){clearTimeout(pushT);pushT=setTimeout(function(){pushCloud(u,force)},1000);return}
+  var d=null;try{d=JSON.parse(ls("jv:data:"+u)||"null")}catch(e){}if(!d)return;var ts=parseInt(ls("jv:ts:"+u)||"0",10);if(force||!ts){ts=Date.now();ls("jv:ts:"+u,String(ts))}
+  pushing=true;var r=await api("/api/data","PUT",{updatedAt:ts,data:d},tok(u));pushing=false;
+  if(r.down){if(me===u)setSync("Offline: saved on this device, will sync when online");return}
+  if(r.status===401){ls("jv:tok:"+u,"");if(me===u)setSync("Online session ended. Log out and log in again to keep syncing.");return}
+  if(r.ok&&r.j&&r.j.stale){applyServer(u,r.j);if(me===u)setSync("Updated from your other device "+nowT());return}
+  if(r.ok){ls("jv:dirty:"+u,"");if(me===u)setSync("Synced "+nowT())}else if(me===u)setSync("Could not sync. Will try again.")}
+function syncTick(){if(!me||!tok(me))return;if(ls("jv:dirty:"+me))pushCloud(me);else pullCloud(me,false)}
+async function syncNow(){if(!me||!tok(me))return;setSync("Syncing...");await pushCloud(me);await pullCloud(me,false)}
+function syncStart(){if(users[me]&&users[me].cloud){if(tok(me)){setSync("Syncing...");pullCloud(me,false)}else setSync("Log out and log in again to sync your account.")}else setSync("");
+  if(!window.__sy){window.__sy=setInterval(syncTick,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)syncTick()});window.addEventListener("online",syncTick)}}
+function accountBox(){var c=users[me]&&users[me].cloud;return '<div class="bx"><h2>My account</h2><div class="mu">'+esc(me)+(c?' &middot; online account, works on any device':' &middot; saved on this device only')+'</div><div class="mu" id="acSt" role="status" style="margin-top:4px">'+esc(syncTxt)+'</div>'+(c?'<button data-a="syncnow" style="width:100%;margin-top:8px">Sync now</button><form id="fCp" style="margin-top:10px"><label>Current password<input name="o" type="password" autocomplete="current-password" required></label><label>New password (6 or more)<input name="n" type="password" autocomplete="new-password" minlength="6" required></label><button class="go">Change password</button><div class="mu" id="cpMsg" role="status"></div></form>':'<div class="mu" style="margin-top:6px">This account lives on this phone only. To use it on other devices, create an online account while connected to the internet.</div>')+'</div>'}
+$("out").onclick=async function(){var u=me;if(u&&tok(u)){clearTimeout(pushT);if(ls("jv:dirty:"+u))await pushCloud(u);if(!ls("jv:dirty:"+u)){ls("jv:tok:"+u,"");ls("jv:data:"+u,"");ls("jv:ts:"+u,"")}}
+  ls("jv:session","");if(window.speechSynthesis)speechSynthesis.cancel();me=null;$("hud").classList.add("hidden");$("nav").classList.add("hidden");$("auth").classList.remove("hidden")};
+$("fgBtn").onclick=function(){$("fAuth").parentNode.classList.add("hidden");$("rsBox").classList.remove("hidden");$("fRs").elements.u.value=$("user").value.trim().toLowerCase();rsWa()};
+$("rsBack").onclick=function(){$("rsBox").classList.add("hidden");$("fAuth").parentNode.classList.remove("hidden")};
+function rsWa(){$("rsWa").href=wa("Hello Farm J.A.R.V.I.S. support, I forgot my password. My username is: "+$("fRs").elements.u.value.trim()+". My name is: ")}
+$("fRs").addEventListener("input",rsWa);
+$("fRs").onsubmit=async function(e){e.preventDefault();var f=e.target,u=f.elements.u.value.trim().toLowerCase(),er=$("rsErr");er.textContent="";var r=await api("/api/auth","POST",{action:"reset",username:u,code:f.elements.c.value.trim(),newPassword:f.elements.n.value});
+  if(r.down){er.textContent="I could not reach the online server. Check your internet connection and try again.";return}
+  if(!r.ok){er.textContent=(r.j&&r.j.error)||"Something went wrong. Please try again.";return}
+  ls("jv:tok:"+u,r.j.token);users[u]={name:r.j.name,cloud:true};ls("jv:users",JSON.stringify(users));await pullCloud(u,true);ls("jv:session",u);f.reset();$("rsBox").classList.add("hidden");$("fAuth").parentNode.classList.remove("hidden");enter(u)};
+document.addEventListener("click",function(e){var b=e.target.closest('[data-a="syncnow"]');if(b)syncNow()});
+document.addEventListener("submit",async function(e){if(e.target.id!=="fCp")return;e.preventDefault();var f=e.target,m=$("cpMsg");m.textContent="Changing...";var r=await api("/api/auth","POST",{action:"passwd",oldPassword:f.elements.o.value,newPassword:f.elements.n.value},tok(me));
+  m.textContent=r.down?"Could not reach the server. Try again when online.":(r.ok?"Password changed.":((r.j&&r.j.error)||"Could not change the password."));if(r.ok){if(r.j&&r.j.token)ls("jv:tok:"+me,r.j.token);f.reset()}});
+
+var s=ls("jv:session");if(s&&users[s])enter(s);
+})();
+</script>
+</body>
+</html>
