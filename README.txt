@@ -108,3 +108,6 @@ UPDATING CONTENT WITHOUT CODE (same as before)
   Optional Google Forms and Sheets and Gmail alerts: see config.js and Setup_Guides.txt.
   SUPPORT NUMBER in the app: search index.html for 263787707748 to change it.
   After you change files, edit sw.js and raise the number in "farm-jarvis-v8" so phones update.
+
+
+NEW: Plant water stress (Home > Plant water stress): leaf photo check, CWSI from an infrared thermometer, leaf RWC lab calculator, soil feel guide and plant log. Raise the number in sw.js (farm-jarvis-v9) after changing files.

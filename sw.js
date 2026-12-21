@@ -1,4 +1,4 @@
-const CACHE = "farm-jarvis-v8";
+const CACHE = "farm-jarvis-v9";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./data.js", "./config.js", "./images/bg.jpg", "./updates.json", "./jobs.json", "./logistics.json", "./prices.json", "./knowledge.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
