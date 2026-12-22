@@ -111,3 +111,34 @@ UPDATING CONTENT WITHOUT CODE (same as before)
 
 
 NEW: Plant water stress (Home > Plant water stress): leaf photo check, CWSI from an infrared thermometer, leaf RWC lab calculator, soil feel guide and plant log. Raise the number in sw.js (farm-jarvis-v9) after changing files.
+
+
+================================================
+SHARED BOARD: FARMERS SEE EACH OTHER'S POSTS (NEW)
+================================================
+What it does (needs the online account, so farmers are logged in):
+  - Share knowledge: Home > Share knowledge > "Share with all farmers". Other farmers see it on
+    their own phones (tap Refresh to load new posts).
+  - Post a job: Home > Farm jobs > Post a farm job. Jobs wait for YOUR approval, then everyone sees them.
+  - Share a price: tick "Share this price with other farmers" when logging a market price.
+    Other farmers see it next to that crop and in "Prices shared by farmers".
+  - Updates from you: post news in admin.html; it shows under Farm updates on every Home screen.
+
+Your job as admin (open /admin.html, type your admin key):
+  - "Check posts from farmers" > Waiting for approval > Load posts > Approve or Remove.
+  - Posts reported by 3 different farmers are hidden automatically. Look at them under
+    "Reported and hidden", then Approve (restore) or Remove. You can also Ban a poster.
+  - Posts are never emailed to you, so open the admin page now and then (once a day is good).
+
+Safety rules built in:
+  - Only logged-in farmers can post or read. Only the first name is shown, never the username.
+  - Limit of 8 posts per farmer per day. A banned farmer cannot post.
+  - Prices older than 30 days and jobs older than 60 days drop off the lists. The lists show the newest posts.
+  - Job posts wait for approval. To publish jobs at once, add the Netlify variable POSTS_APPROVAL = off
+    and redeploy. (Not recommended: it makes job scams easier.)
+  - Shared prices and tips are NOT checked for accuracy. The app tells farmers to confirm first.
+  - Farmers who are on a device-only account (server unreachable) cannot post, and are told why.
+
+Files to upload after this update (replace the old ones):
+  index.html  sw.js  README.txt  admin.html  netlify/functions/community.mjs
+  (then Netlify: Deploys > Trigger deploy > Deploy site, wait for Published, refresh the site twice)

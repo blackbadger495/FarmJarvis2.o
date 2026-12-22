@@ -3,39 +3,61 @@
 <title>Farm J.A.R.V.I.S. Admin</title>
 <style>
 body{margin:0;background:#050d14;color:#d7f3ff;font:16px/1.45 system-ui,sans-serif;padding:16px}
-main{max-width:520px;margin:0 auto}
-h1{font-size:20px;color:#2fd8ff}
+main{max-width:560px;margin:0 auto}
+h1{font-size:20px;color:#2fd8ff}h2{font-size:17px;color:#2fd8ff;margin:0 0 6px}
 label{display:grid;gap:4px;font-size:14px;color:#7aa0b3;margin:10px 0}
-input,button,textarea{font:inherit;padding:12px;border-radius:6px;border:1px solid #164a63;background:#0b1c29;color:#d7f3ff;width:100%;box-sizing:border-box}
+input,select,button,textarea{font:inherit;padding:12px;border-radius:6px;border:1px solid #164a63;background:#0b1c29;color:#d7f3ff;width:100%;box-sizing:border-box}
 button{background:#2fd8ff;color:#04202c;font-weight:700;border:0;cursor:pointer;margin-top:6px}
-button.alt{background:transparent;color:#2fd8ff;border:1px solid #2fd8ff}
+button.alt{background:transparent;color:#2fd8ff;border:1px solid #2fd8ff}button.bad{background:#ff6a5a;color:#2a0600}
 .box{border:1px solid #164a63;border-radius:8px;padding:14px;margin-top:14px;background:#0b1c29}
 .code{font-size:30px;letter-spacing:4px;font-weight:800;color:#ffb830;text-align:center}
-.err{color:#ff6a5a}.mu{color:#7aa0b3;font-size:14px}
+.err{color:#ff6a5a}.mu{color:#7aa0b3;font-size:14px}.row{display:flex;gap:6px}.row button{margin-top:6px}
+.post{border-top:1px solid #164a63;padding:10px 0}.tag{font-size:12px;border:1px solid #ffb830;color:#ffb830;border-radius:4px;padding:1px 6px;margin-right:6px}
 </style></head><body><main>
-<h1>Farm J.A.R.V.I.S. admin: reset a password</h1>
-<p class="mu">Use this only after you are sure the person is the real owner of the account (for example they message you from the phone number they gave you). Your admin key is not saved anywhere.</p>
-<form id="f">
-<label>Admin key<input id="k" type="password" autocomplete="off" required></label>
-<label>Farmer's username<input id="u" autocapitalize="none" autocomplete="off" required></label>
-<div class="err" id="e" role="alert"></div>
-<button>Create reset code</button>
-</form>
-<div class="box" id="out" hidden>
-<div class="mu">Reset code (works for <span id="m">30</span> minutes, one use)</div>
-<div class="code" id="c"></div>
-<label>Message to send to the farmer<textarea id="t" rows="5" readonly></textarea></label>
-<button class="alt" id="cp" type="button">Copy message</button>
-</div>
+<h1>Farm J.A.R.V.I.S. admin</h1>
+<p class="mu">Your admin key stays in this page only. It is not saved, and it is cleared when you close or reload the page.</p>
+<label>Admin key<input id="k" type="password" autocomplete="off"></label>
+<div class="err" id="gerr" role="alert"></div>
+
+<div class="box"><h2>Reset a farmer's password</h2>
+<p class="mu">Use this only after you are sure the person owns the account (for example they message you from the phone number they gave you).</p>
+<form id="f"><label>Farmer's username<input id="u" autocapitalize="none" autocomplete="off" required></label>
+<div class="err" id="e" role="alert"></div><button>Create reset code</button></form>
+<div id="out" hidden><div class="mu">Reset code (works for <span id="m">30</span> minutes, one use)</div><div class="code" id="c"></div>
+<label>Message to send to the farmer<textarea id="t" rows="5" readonly></textarea></label><button class="alt" id="cp" type="button">Copy message</button></div></div>
+
+<div class="box"><h2>Check posts from farmers</h2>
+<p class="mu">Jobs wait here for your approval. Posts reported by 3 farmers are hidden here until you decide.</p>
+<label>Show<select id="st"><option value="pending">Waiting for approval</option><option value="hidden">Reported and hidden</option><option value="live">Live</option><option value="all">All</option></select></label>
+<button id="ld" type="button">Load posts</button><div class="err" id="pe" role="alert"></div><div id="pl"></div></div>
+
+<div class="box"><h2>Post an update for all farmers</h2>
+<p class="mu">Shows in "Farm updates" on every farmer's Home screen.</p>
+<form id="uf"><label>Title<input id="ut" required maxlength="100"></label><label>Message<textarea id="ux" rows="3" maxlength="1500"></textarea></label><label>Link (optional, https://...)<input id="ul"></label>
+<div class="err" id="ue" role="alert"></div><button>Post update</button></form></div>
+
 <script>
-var f=document.getElementById("f");
-f.onsubmit=function(ev){ev.preventDefault();var e=document.getElementById("e");e.textContent="";document.getElementById("out").hidden=true;
-fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"adminReset",adminKey:document.getElementById("k").value,username:document.getElementById("u").value})})
-.then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
-.then(function(r){if(!r.ok){e.textContent=r.j.error||"Failed.";return}
-document.getElementById("c").textContent=r.j.code;document.getElementById("m").textContent=r.j.minutes;
-document.getElementById("t").value="Hello "+r.j.name+", your Farm J.A.R.V.I.S. reset code is "+r.j.code+". It works for "+r.j.minutes+" minutes. Open the app, tap Forgot password, then enter your username ("+r.j.username+"), this code and a new password.";
-document.getElementById("out").hidden=false;document.getElementById("k").value=""})
-.catch(function(){e.textContent="Could not reach the server."})};
-document.getElementById("cp").onclick=function(){var t=document.getElementById("t");t.select();try{navigator.clipboard.writeText(t.value)}catch(x){document.execCommand("copy")}this.textContent="Copied"};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function call(path,body,method){var o={method:method||"POST",headers:{"content-type":"application/json","x-admin-key":$("k").value}};if(body)o.body=JSON.stringify(body);
+ return fetch(path,o).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})}).catch(function(){return {ok:false,j:{error:"Could not reach the server."}}})}
+$("f").onsubmit=function(ev){ev.preventDefault();$("e").textContent="";$("out").hidden=true;
+ fetch("/api/auth",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"adminReset",adminKey:$("k").value,username:$("u").value})})
+ .then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j}})})
+ .then(function(r){if(!r.ok){$("e").textContent=r.j.error||"Failed.";return}
+ $("c").textContent=r.j.code;$("m").textContent=r.j.minutes;
+ $("t").value="Hello "+r.j.name+", your Farm J.A.R.V.I.S. reset code is "+r.j.code+". It works for "+r.j.minutes+" minutes. Open the app, tap Forgot password, then enter your username ("+r.j.username+"), this code and a new password.";$("out").hidden=false})
+ .catch(function(){$("e").textContent="Could not reach the server."})};
+$("cp").onclick=function(){var t=$("t");t.select();try{navigator.clipboard.writeText(t.value)}catch(x){document.execCommand("copy")}this.textContent="Copied"};
+function load(){$("pe").textContent="";call("/api/community?status="+$("st").value,null,"GET").then(function(r){
+ if(!r.ok){$("pe").textContent=r.j.error||"Failed.";return}
+ var L=r.j.posts;$("pl").innerHTML=L.length?L.map(function(p){var f=p.f||{},d=[];if(p.type==="job")d.push(f.farm+" - "+f.place+" - "+f.type+" - Apply: "+f.apply);if(p.type==="price")d.push(f.market||"");
+ return '<div class="post"><span class="tag">'+esc(p.type)+'</span><b>'+esc(p.title)+'</b><div>'+esc(p.text)+'</div><div class="mu">'+esc(d.join(""))+'</div><div class="mu">By '+esc(p.name)+' ('+esc(p.user)+') - '+esc(new Date(p.created).toLocaleString())+' - '+esc(p.status)+' - reports: '+(p.reports||0)+'</div>'
+ +'<div class="row"><button data-a="live" data-id="'+esc(p.id)+'">Approve</button><button class="bad" data-a="removed" data-id="'+esc(p.id)+'">Remove</button><button class="alt" data-a="ban" data-u="'+esc(p.user)+'">Ban poster</button></div></div>'}).join(""):'<div class="mu">Nothing here.</div>'})}
+$("ld").onclick=load;
+$("pl").onclick=function(ev){var b=ev.target.closest("button");if(!b)return;var a=b.dataset.a;
+ var p=a==="ban"?call("/api/community",{action:"ban",username:b.dataset.u}):call("/api/community",{action:"moderate",id:b.dataset.id,status:a});
+ p.then(function(r){if(!r.ok){$("pe").textContent=r.j.error||"Failed.";return}load()})};
+$("uf").onsubmit=function(ev){ev.preventDefault();$("ue").textContent="";
+ call("/api/community",{action:"create",type:"update",title:$("ut").value,text:$("ux").value,f:{link:$("ul").value}}).then(function(r){if(!r.ok){$("ue").textContent=r.j.error||"Failed.";return}$("ue").textContent="Posted. Farmers will see it on their Home screen.";$("uf").reset()})};
 </script></main></body></html>
