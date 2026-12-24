@@ -51,7 +51,7 @@ $("f").onsubmit=function(ev){ev.preventDefault();$("e").textContent="";$("out").
 $("cp").onclick=function(){var t=$("t");t.select();try{navigator.clipboard.writeText(t.value)}catch(x){document.execCommand("copy")}this.textContent="Copied"};
 function load(){$("pe").textContent="";call("/api/community?status="+$("st").value,null,"GET").then(function(r){
  if(!r.ok){$("pe").textContent=r.j.error||"Failed.";return}
- var L=r.j.posts;$("pl").innerHTML=L.length?L.map(function(p){var f=p.f||{},d=[];if(p.type==="job")d.push(f.farm+" - "+f.place+" - "+f.type+" - Apply: "+f.apply);if(p.type==="price")d.push(f.market||"");
+ var L=r.j.posts;$("pl").innerHTML=L.length?L.map(function(p){var f=p.f||{},d=[];if(p.type==="job")d.push(f.farm+" - "+f.place+" - "+(f.category||"")+" - "+(f.type||"")+" - "+(f.payType||"")+" "+(f.pay||"")+" - Apply: "+f.apply);if(p.type==="price")d.push(f.market||"");
  return '<div class="post"><span class="tag">'+esc(p.type)+'</span><b>'+esc(p.title)+'</b><div>'+esc(p.text)+'</div><div class="mu">'+esc(d.join(""))+'</div><div class="mu">By '+esc(p.name)+' ('+esc(p.user)+') - '+esc(new Date(p.created).toLocaleString())+' - '+esc(p.status)+' - reports: '+(p.reports||0)+'</div>'
  +'<div class="row"><button data-a="live" data-id="'+esc(p.id)+'">Approve</button><button class="bad" data-a="removed" data-id="'+esc(p.id)+'">Remove</button><button class="alt" data-a="ban" data-u="'+esc(p.user)+'">Ban poster</button></div></div>'}).join(""):'<div class="mu">Nothing here.</div>'})}
 $("ld").onclick=load;

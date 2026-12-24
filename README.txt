@@ -142,3 +142,17 @@ Safety rules built in:
 Files to upload after this update (replace the old ones):
   index.html  sw.js  README.txt  admin.html  netlify/functions/community.mjs
   (then Netlify: Deploys > Trigger deploy > Deploy site, wait for Published, refresh the site twice)
+
+
+================================================
+JOB CATEGORIES, CONTRACTS AND PAY (NEW)
+================================================
+Every job now has: Category, Contract, Pay type and an optional Pay amount.
+  Category : Office and admin | Practical farm work | Skilled and technical | Driver and transport | Management | Other
+  Contract : Full time | Part time | Contract | Seasonal | Casual or daily
+  Pay type : Monthly salary | Weekly wage | Daily wage | Per task or piece rate | Commission or share | Unpaid or volunteer | To be agreed
+  Pay amount: free text, for example "$150 per month" or "$5 per day".
+Farmers filter the Farm jobs list by Category, Contract and Pay type (Home > Farm jobs).
+If you use Google Forms/Sheets for jobs, add the columns: Category, Contract, Pay type, Pay amount.
+In jobs.json you can add "category", "type", "payType" and "pay" to each job (same words as above).
+Upload after this update: index.html, sw.js, README.txt, admin.html, netlify/functions/community.mjs
